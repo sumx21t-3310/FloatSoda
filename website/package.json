@@ -17,7 +17,7 @@
   "dependencies": {
     "@astrojs/starlight": "^0.43.1",
     "@catppuccin/starlight": "^2.1.0",
-    "@mermaid-js/layout-elk": "^0.2.0",
+    "@mermaid-js/layout-elk": "^13.0.0",
     "astro": "^7.4.12",
     "astro-mermaid": "^2.2.0",
     "mermaid": "^11.0.0",
