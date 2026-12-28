@@ -15,11 +15,11 @@
     "verify": "node scripts/verify-dist.mjs"
   },
   "dependencies": {
-    "@astrojs/starlight": "^0.43.1",
+    "@astrojs/starlight": "^0.43.4",
     "@catppuccin/starlight": "^2.1.0",
     "@mermaid-js/layout-elk": "^0.2.0",
-    "astro": "^7.4.12",
-    "astro-mermaid": "^2.2.0",
+    "astro": "^7.5.3",
+    "astro-mermaid": "^2.2.2",
     "mermaid": "^11.0.0",
     "starlight-llms-txt": "^0.12.0"
   },
