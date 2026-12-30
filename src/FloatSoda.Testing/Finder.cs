@@ -26,7 +26,7 @@ public abstract class Finder
 
     /// <summary>
     /// 現在のElementツリーを探し直し、一致したElementを返します。
-    /// 呼ぶたびに探し直すので、<see cref="WidgetTester.Pump"/>のあとも同じFinderで更新後のツリーを調べられます。
+    /// 呼ぶたびに探し直すので、<see cref="WidgetTester.Pump()"/>のあとも同じFinderで更新後のツリーを調べられます。
     /// </summary>
     /// <returns>
     /// 一致したElementを、深さ優先でたどった順に並べた列。呼んだ時点のツリーで確定した列で、あとのPumpでは変わりません。

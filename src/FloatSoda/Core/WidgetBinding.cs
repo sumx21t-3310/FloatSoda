@@ -245,6 +245,21 @@ public class WidgetBinding : IFrameScheduler, IHitTestTarget, IGestureBinding
         if (!Initialized)
             return;
         FlushPointerEvents();
+        HandleFrameCallbacks(elapsedTime);
+        DrawFrame();
+    }
+
+    /// <summary>
+    /// 登録済みの一時コールバックを、指定した時刻で1回ずつ発火します。
+    /// <see cref="BeginFrame"/>と、ウィンドウを持たないテストハーネスが使います。
+    /// </summary>
+    /// <param name="elapsedTime">コールバックへ渡す、単調に増える経過時間。</param>
+    /// <remarks>
+    /// 発火の前に登録済みのコールバックを写し取り、登録を空にします。
+    /// 発火中に登録されたコールバックは、このフレームでは発火せず、次の呼び出しで発火します。
+    /// </remarks>
+    internal void HandleFrameCallbacks(TimeSpan elapsedTime)
+    {
         _hasScheduledFrame = false;
         var callbacks = _transientCallbacks.Values.ToList();
         _transientCallbacks.Clear();
@@ -253,9 +268,13 @@ public class WidgetBinding : IFrameScheduler, IHitTestTarget, IGestureBinding
         {
             callback(elapsedTime);
         }
-
-        DrawFrame();
     }
+
+    /// <summary>まだ発火していない一時コールバックの件数を取得します。</summary>
+    internal int PendingFrameCallbackCount => _transientCallbacks.Count;
+
+    /// <summary>再構築を予約されたまま、まだ再構築していないElementがあるかを取得します。</summary>
+    internal bool HasDirtyElements => BuildOwner.HasDirtyElements;
 
     /// <inheritdoc />
     public int ScheduleFrameCallback(Action<TimeSpan> callback)

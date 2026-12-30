@@ -58,6 +58,9 @@ public class BuildOwner
     private bool? _dirtyElementsNeedsRestoring;
     private bool _scheduledFlushDirtyElements;
 
+    /// <summary>再構築を予約されたまま、まだ<see cref="BuildScope"/>で処理していないElementがあるかを取得します。</summary>
+    internal bool HasDirtyElements => _dirtyElements.Count > 0;
+
     /// <summary>
     /// 指定したElementを次のビルドスコープで再構築する対象として登録します。
     /// </summary>
