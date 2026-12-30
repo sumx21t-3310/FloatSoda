@@ -30,8 +30,8 @@ public sealed class OverlayMouseRawPointerSource : IRawPointerSource
     {
         _dispatcher = dispatcher;
 
-        _dispatcher.Register(EVREventType.VREvent_FocusEnter, OnFocusEnter);
-        _dispatcher.Register(EVREventType.VREvent_FocusLeave, OnFocusLeave);
+        _dispatcher.Register(EVREventType.VREvent_MouseEnter, OnFocusEnter);
+        _dispatcher.Register(EVREventType.VREvent_MouseLeave, OnFocusLeave);
         _dispatcher.Register(EVREventType.VREvent_MouseMove, OnMouseMove);
         _dispatcher.Register(EVREventType.VREvent_MouseButtonDown, OnMouseButtonDown);
         _dispatcher.Register(EVREventType.VREvent_MouseButtonUp, OnMouseButtonUp);
@@ -88,8 +88,8 @@ public sealed class OverlayMouseRawPointerSource : IRawPointerSource
     /// </summary>
     public void Dispose()
     {
-        _dispatcher.Unregister(EVREventType.VREvent_FocusEnter, OnFocusEnter);
-        _dispatcher.Unregister(EVREventType.VREvent_FocusLeave, OnFocusLeave);
+        _dispatcher.Unregister(EVREventType.VREvent_MouseEnter, OnFocusEnter);
+        _dispatcher.Unregister(EVREventType.VREvent_MouseLeave, OnFocusLeave);
         _dispatcher.Unregister(EVREventType.VREvent_MouseMove, OnMouseMove);
         _dispatcher.Unregister(EVREventType.VREvent_MouseButtonDown, OnMouseButtonDown);
         _dispatcher.Unregister(EVREventType.VREvent_MouseButtonUp, OnMouseButtonUp);
