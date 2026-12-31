@@ -116,6 +116,17 @@ public class RenderTransform : RenderProxyBox
         );
     }
 
+    /// <inheritdoc/>
+    /// <remarks>
+    /// <see cref="TransformHitTests"/>の値にかかわらず、このRenderTransformの有効変換を<paramref name="transform"/>へ合成します。
+    /// </remarks>
+    public override void ApplyPaintTransform(RenderObject child, ref Matrix3x2 transform)
+    {
+        var next = transform;
+        base.ApplyPaintTransform(child, ref next);
+        transform = GetEffectiveTransform() * next;
+    }
+
     private Matrix3x2 GetEffectiveTransform()
     {
         var pivot = Origin;

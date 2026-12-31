@@ -57,6 +57,7 @@ FloatSoda.RenderObjects.PaintingContext.PushClipRoundRect(FloatSoda.Geometry.Off
 FloatSoda.RenderObjects.PaintingContext.PushLayer(FloatSoda.Rendering.Layers.ContainerLayer! childLayer, System.Action<FloatSoda.RenderObjects.PaintingContext!, FloatSoda.Geometry.Offset>! painter, FloatSoda.Geometry.Offset offset, SkiaSharp.SKRect? childPaintBounds = null) -> void
 FloatSoda.RenderObjects.PaintingContext.PushOpacity(FloatSoda.Geometry.Offset offset, byte alpha, System.Action<FloatSoda.RenderObjects.PaintingContext!, FloatSoda.Geometry.Offset>! painter, FloatSoda.Rendering.Layers.OpacityLayer? oldLayer = null) -> FloatSoda.Rendering.Layers.OpacityLayer!
 FloatSoda.RenderObjects.PaintingContext.PushTransform(SkiaSharp.SKMatrix transform, System.Action<FloatSoda.RenderObjects.PaintingContext!, FloatSoda.Geometry.Offset>! painter, FloatSoda.Rendering.Layers.TransformLayer? oldLayer = null) -> FloatSoda.Rendering.Layers.TransformLayer!
+FloatSoda.RenderObjects.RenderObject.GetTransformTo(FloatSoda.RenderObjects.RenderObject? ancestor = null) -> System.Numerics.Matrix3x2
 FloatSoda.RenderObjects.RenderView.HitTest(FloatSoda.Gesture.HitTestResult! result, FloatSoda.Geometry.Offset position) -> bool
 FloatSoda.RenderObjects.TextPainter.Paint(SkiaSharp.SKCanvas! canvas, FloatSoda.Geometry.Offset offset) -> void
 FloatSoda.Widgets.Gesture.GestureDetector.OnPanStart.get -> System.Action<FloatSoda.Geometry.Offset>?
@@ -83,6 +84,7 @@ override FloatSoda.RenderObjects.Layout.RenderConstrainedOverflowBox.HitTestChil
 override FloatSoda.RenderObjects.Layout.RenderConstrainedOverflowBox.Paint(FloatSoda.RenderObjects.PaintingContext! context, FloatSoda.Geometry.Offset offset) -> void
 override FloatSoda.RenderObjects.Layout.RenderConstraintsTransformBox.HitTestChildren(FloatSoda.Gesture.HitTestResult! result, FloatSoda.Geometry.Offset position) -> bool
 override FloatSoda.RenderObjects.Layout.RenderConstraintsTransformBox.Paint(FloatSoda.RenderObjects.PaintingContext! context, FloatSoda.Geometry.Offset offset) -> void
+override FloatSoda.RenderObjects.Layout.RenderFittedBox.ApplyPaintTransform(FloatSoda.RenderObjects.RenderObject! child, ref System.Numerics.Matrix3x2 transform) -> void
 override FloatSoda.RenderObjects.Layout.RenderFittedBox.HitTestChildren(FloatSoda.Gesture.HitTestResult! result, FloatSoda.Geometry.Offset position) -> bool
 override FloatSoda.RenderObjects.Layout.RenderFittedBox.Paint(FloatSoda.RenderObjects.PaintingContext! context, FloatSoda.Geometry.Offset offset) -> void
 override FloatSoda.RenderObjects.Layout.RenderFlex.HitTestChildren(FloatSoda.Gesture.HitTestResult! result, FloatSoda.Geometry.Offset position) -> bool
@@ -97,6 +99,7 @@ override FloatSoda.RenderObjects.Layout.RenderPadding.HitTestChildren(FloatSoda.
 override FloatSoda.RenderObjects.Layout.RenderPadding.Paint(FloatSoda.RenderObjects.PaintingContext! context, FloatSoda.Geometry.Offset offset) -> void
 override FloatSoda.RenderObjects.Layout.RenderPositionedBox.HitTestChildren(FloatSoda.Gesture.HitTestResult! result, FloatSoda.Geometry.Offset position) -> bool
 override FloatSoda.RenderObjects.Layout.RenderPositionedBox.Paint(FloatSoda.RenderObjects.PaintingContext! context, FloatSoda.Geometry.Offset offset) -> void
+override FloatSoda.RenderObjects.Layout.RenderRotatedBox.ApplyPaintTransform(FloatSoda.RenderObjects.RenderObject! child, ref System.Numerics.Matrix3x2 transform) -> void
 override FloatSoda.RenderObjects.Layout.RenderRotatedBox.HitTestChildren(FloatSoda.Gesture.HitTestResult! result, FloatSoda.Geometry.Offset position) -> bool
 override FloatSoda.RenderObjects.Layout.RenderRotatedBox.Paint(FloatSoda.RenderObjects.PaintingContext! context, FloatSoda.Geometry.Offset offset) -> void
 override FloatSoda.RenderObjects.Layout.RenderSizedOverflowBox.HitTestChildren(FloatSoda.Gesture.HitTestResult! result, FloatSoda.Geometry.Offset position) -> bool
@@ -121,9 +124,11 @@ override FloatSoda.RenderObjects.Painting.RenderDecoratedBox.Paint(FloatSoda.Ren
 override FloatSoda.RenderObjects.Painting.RenderImage.HitTestSelf(FloatSoda.Geometry.Offset position) -> bool
 override FloatSoda.RenderObjects.Painting.RenderImage.Paint(FloatSoda.RenderObjects.PaintingContext! context, FloatSoda.Geometry.Offset offset) -> void
 override FloatSoda.RenderObjects.Painting.RenderOpacity.Paint(FloatSoda.RenderObjects.PaintingContext! context, FloatSoda.Geometry.Offset offset) -> void
+override FloatSoda.RenderObjects.Painting.RenderTransform.ApplyPaintTransform(FloatSoda.RenderObjects.RenderObject! child, ref System.Numerics.Matrix3x2 transform) -> void
 override FloatSoda.RenderObjects.Painting.RenderTransform.HitTest(FloatSoda.Gesture.HitTestResult! result, FloatSoda.Geometry.Offset position) -> bool
 override FloatSoda.RenderObjects.Painting.RenderTransform.HitTestChildren(FloatSoda.Gesture.HitTestResult! result, FloatSoda.Geometry.Offset position) -> bool
 override FloatSoda.RenderObjects.Painting.RenderTransform.Paint(FloatSoda.RenderObjects.PaintingContext! context, FloatSoda.Geometry.Offset offset) -> void
+override FloatSoda.RenderObjects.RenderBox.ApplyPaintTransform(FloatSoda.RenderObjects.RenderObject! child, ref System.Numerics.Matrix3x2 transform) -> void
 override FloatSoda.RenderObjects.RenderBox.HandleEvent(FloatSoda.Engine.Abstractions.Input.PointerEvent pointerEvent, FloatSoda.Gesture.HitTestEntry entry) -> void
 override FloatSoda.RenderObjects.RenderParagraph.HitTestChildren(FloatSoda.Gesture.HitTestResult! result, FloatSoda.Geometry.Offset position) -> bool
 override FloatSoda.RenderObjects.RenderParagraph.HitTestSelf(FloatSoda.Geometry.Offset position) -> bool
@@ -141,6 +146,7 @@ static FloatSoda.Geometrics.SizeI.operator ==(FloatSoda.Geometrics.SizeI left, F
 virtual FloatSoda.RenderObjects.RenderBox.HitTest(FloatSoda.Gesture.HitTestResult! result, FloatSoda.Geometry.Offset position) -> bool
 virtual FloatSoda.RenderObjects.RenderBox.HitTestChildren(FloatSoda.Gesture.HitTestResult! result, FloatSoda.Geometry.Offset position) -> bool
 virtual FloatSoda.RenderObjects.RenderBox.HitTestSelf(FloatSoda.Geometry.Offset position) -> bool
+virtual FloatSoda.RenderObjects.RenderObject.ApplyPaintTransform(FloatSoda.RenderObjects.RenderObject! child, ref System.Numerics.Matrix3x2 transform) -> void
 static FloatSoda.Geometrics.BoxConstraints.Expand(double? width = null, double? height = null) -> FloatSoda.Geometrics.BoxConstraints
 ~override FloatSoda.Geometrics.SizeI.Equals(object obj) -> bool
 ~override FloatSoda.Geometrics.SizeI.ToString() -> string

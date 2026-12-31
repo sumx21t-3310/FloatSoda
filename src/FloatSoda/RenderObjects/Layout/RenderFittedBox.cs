@@ -144,6 +144,26 @@ public sealed class RenderFittedBox : RenderProxyBox
         );
     }
 
+    /// <inheritdoc/>
+    /// <remarks>
+    /// <see cref="Fit"/>と<see cref="Alignment"/>から算出した拡大縮小および平行移動を<paramref name="transform"/>へ合成します。
+    /// 自身または子の幅・高さが0以下の場合は描画されないため、<paramref name="transform"/>をゼロ行列にします。
+    /// </remarks>
+    public override void ApplyPaintTransform(RenderObject child, ref Matrix3x2 transform)
+    {
+        var next = transform;
+        base.ApplyPaintTransform(child, ref next);
+
+        if (Size.Width <= 0 || Size.Height <= 0 || child.Size.Width <= 0 || child.Size.Height <= 0)
+        {
+            transform = default;
+            return;
+        }
+
+        UpdatePaintData();
+        transform = _effectiveTransform!.Value * next;
+    }
+
     private void PaintChildWithTransform(PaintingContext context, Offset offset)
     {
         _transformLayer = context.PushTransform(
