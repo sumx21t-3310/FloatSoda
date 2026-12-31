@@ -147,6 +147,9 @@ Issue の目的を成立させるために不可避な前提変更(prerequisite 
 
 - `tests/FloatSoda.Test` — ジオメトリ型、RenderObject、Widget のテスト
 - `tests/FloatSoda.Rendering.Test` — Layer ツリーのテスト
+- `tests/FloatSoda.Engine.Test` — `TaskRunner` のテスト
+- `tests/FloatSoda.OVR.Test` — OpenVR の例外と、アクションマニフェストの書き出しのテスト
+- `tests/FloatSoda.Testing.Test` — `WidgetTester` と Finder のテスト
 
 追加する機能に応じて、対応するテストプロジェクトにテストを追加してください。
 

@@ -93,8 +93,8 @@ breaking change は **minor** を上げ、patch は後方互換の修正のみ�
 
 ### 4. 検証 CI と同じ実行を回す
 
-`RELEASING.md` §4 の3コマンド(`build --configuration Release`、続いて両テストプロジェクトを
-`--no-build` で)。そのあと、タグが CI で落ちるのを防ぐ2つの事前チェック:
+`RELEASING.md` §4 が指す `CONTRIBUTING.md` の「ブランチ・PRフロー」のコマンドを、上から順にすべて実行
+する。そのあと、タグが CI で落ちるのを防ぐ2つの事前チェック:
 
 - **タグ/バージョンの一致** — release.yml の `Verify tag matches` ステップと同じルール: タグ名
   から先頭の `v` を除いたものが `<Version>` と等しいこと。タグがローカルにもリモートにも既存で

@@ -93,13 +93,12 @@ dotnet test
 
 # Run a specific test project
 dotnet test tests/FloatSoda.Test
-dotnet test tests/FloatSoda.Rendering.Test
 
 # Run a specific test by name
 dotnet test tests/FloatSoda.Test --filter "FullyQualifiedName~AlignmentTest.ComputeOffset"
 ```
 
-Tests use xunit. `FloatSoda.Test` tests geometry types, RenderObjects, and Widgets. `FloatSoda.Rendering.Test` tests the Layer tree.
+Tests use xunit. What each test project covers, and the full pre-PR command list that mirrors CI, live in `CONTRIBUTING.md` (「テスト方針」「ブランチ・PRフロー」).
 
 ### Test naming
 
@@ -109,23 +108,23 @@ Test method names follow **`MemberName_条件_期待結果`** (member name in En
 
 | Project | Role |
 |---|---|
-| `src/FloatSoda.Abstractions` | Shared engine contracts, geometry types, input events, and frame pacing |
+| `src/FloatSoda.Geometry` | Shared geometry value types (`Angle`, `Dpm`, `Offset`) |
+| `src/FloatSoda.Engine.Abstractions` | Engine contracts: window, raw pointer input, and frame pacing |
 | `src/FloatSoda.Rendering` | Skia Layer tree, shared Layer renderer, and bitmap rendering |
-| `src/FloatSoda.Engine` | Platform layer: GLFW/OpenGL window, renderer, and the render-thread task runner |
+| `src/FloatSoda.Engine` | Platform layer: OpenGL view, renderer, frame pacer, and the render-thread task runner |
+| `src/FloatSoda.Engine.Desktop` | Desktop output: `DesktopWindow` and GLFW pointer input |
+| `src/FloatSoda.Engine.OVR` | SteamVR output: `OverlayWindow` and overlay pointer input |
 | `src/FloatSoda.OVR` | OpenVR wrappers, overlay types, and VR event dispatch |
 | `src/FloatSoda` | Framework core: Widget / Element / RenderObject trees and the frame pipeline |
-| `src/FloatSoda.Testing` | Headless Widget and RenderObject bitmap renderers for tests and tooling |
-| `src/FloatSoda.UI` | Headless UI layer: behavior-only widgets, no visuals |
-| `src/FloatSoda.UI.Cream` / `src/FloatSoda.UI.FizzyPop` | The two design systems: state → visual mapping only |
-| `src/FloatSoda.Hooks` | R3-based hooks for widgets |
+| `src/FloatSoda.Testing` | `WidgetTester`, finders, and headless Widget / RenderObject bitmap renderers |
 | `samples/` | Runnable samples, one directory per sample, grouped under `Widgets/`, `Showcase/`, and `Experiments/` (most require SteamVR running) |
-| `tests/` | xunit tests: `FloatSoda.Test` (geometry, RenderObjects, Widgets) and `FloatSoda.Rendering.Test` (Layer tree) |
+| `tests/` | xunit tests, one project per area (→ 「テスト方針」 in `CONTRIBUTING.md`) |
 | `docs/` | Source of the docs site, one directory per site tab. Every `.md` under it becomes a site page, so do not put scratch files there |
 | `website/` | Docs site (Astro Starlight) generated from `docs/`. Edit `docs/`, never `website/src/content/docs/` — see `website/README.md` |
 
 **How far each project is implemented changes often, so it is not recorded here.** Read the source, and for the UI layers read 「実装の進み具合の追い方」 in `docs/contributor/2-understand/ui-layer.md`.
 
-Where new UI code goes — core, `FloatSoda.UI`, or a design system — is decided by the rules in 「2つの規約と、判定基準」 in `docs/contributor/2-understand/ui-layer.md`. Read it before adding any widget outside the core.
+Where new UI code goes — core, the headless layer, or a design system — is decided by the rules in 「2つの規約と、判定基準」 in `docs/contributor/2-understand/ui-layer.md`. Read it before adding any widget outside the core. That page names the `FloatSoda.UI*` projects; #386 removed them from `src/`, so check that a project exists before referring to it.
 
 ## Architecture
 
