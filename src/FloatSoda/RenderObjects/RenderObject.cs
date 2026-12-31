@@ -1,4 +1,5 @@
 ﻿using System.Diagnostics;
+using System.Numerics;
 using FloatSoda.Core;
 using FloatSoda.Engine.Abstractions.Input;
 using FloatSoda.Geometrics;
@@ -274,6 +275,137 @@ public abstract class RenderObject : IHitTestTarget
     /// <param name="context">描画命令と合成レイヤーを記録するコンテキスト。</param>
     /// <param name="offset">親の座標系における描画原点。</param>
     public abstract void Paint(PaintingContext context, Offset offset);
+
+    /// <summary>子の座標系からこのRenderObjectの座標系への描画変換を<paramref name="transform"/>へ合成します。</summary>
+    /// <param name="child">このRenderObjectの直接の子。</param>
+    /// <param name="transform">
+    /// このRenderObjectから目標座標系への現在の変換行列。
+    /// 呼び出し後は<paramref name="child"/>の座標系から目標座標系への変換行列へ更新されます。
+    /// </param>
+    /// <exception cref="ArgumentNullException"><paramref name="child"/>が<see langword="null"/>です。</exception>
+    /// <exception cref="ArgumentException"><paramref name="child"/>がこのRenderObjectの直接の子ではありません。</exception>
+    /// <remarks>
+    /// 基底の実装は変換を加えません。描画時に子の座標系を移動・回転・拡大縮小する派生型は、このメソッドをオーバーライドして
+    /// 行ベクトル規約（<c>localTransform * transform</c>）で順方向変換を合成します。
+    /// </remarks>
+    /// <seealso cref="GetTransformTo"/>
+    public virtual void ApplyPaintTransform(RenderObject child, ref Matrix3x2 transform)
+    {
+        ArgumentNullException.ThrowIfNull(child);
+        if (!ReferenceEquals(child.Parent, this))
+        {
+            throw new ArgumentException(
+                "指定されたRenderObjectはこのRenderObjectの直接の子ではありません。",
+                nameof(child)
+            );
+        }
+    }
+
+    /// <summary>このRenderObjectのローカル座標系から指定した目標ノードの座標系への変換行列を返します。</summary>
+    /// <param name="ancestor">
+    /// 変換先の座標系を持つRenderObject。
+    /// <see langword="null"/>を指定した場合は、このRenderObjectが属するレンダーツリーのルート座標系への変換行列を返します。
+    /// </param>
+    /// <returns>
+    /// このRenderObjectのローカル座標を<paramref name="ancestor"/>（またはルート）の座標へ変換する行ベクトル規約の行列。
+    /// 変換行列が計算できない場合（逆変換が特異な場合など）はゼロ行列を返します。
+    /// </returns>
+    /// <exception cref="ArgumentException"><paramref name="ancestor"/>がこのRenderObjectと同じレンダーツリーに属していません。</exception>
+    /// <remarks>
+    /// <paramref name="ancestor"/>に自身を指定した場合は<see cref="Matrix3x2.Identity"/>を返します。
+    /// 同じレンダーツリー内であれば、祖先だけでなく兄弟や子孫の座標系への変換も共通祖先を経由して計算します。
+    /// このメソッドはレイアウト状態やDirty状態を変更しません。
+    /// </remarks>
+    /// <seealso cref="ApplyPaintTransform"/>
+    public Matrix3x2 GetTransformTo(RenderObject? ancestor = null)
+    {
+        if (ReferenceEquals(this, ancestor))
+            return Matrix3x2.Identity;
+
+        var fromChain = new List<RenderObject> { this };
+        var current = Parent;
+        while (current is not null)
+        {
+            fromChain.Add(current);
+            if (ReferenceEquals(current, ancestor))
+            {
+                return ComposePaintTransform(fromChain, fromChain.Count - 1);
+            }
+
+            current = current.Parent;
+        }
+
+        if (ancestor is null)
+        {
+            return ComposePaintTransform(fromChain, fromChain.Count - 1);
+        }
+
+        var toChain = new List<RenderObject> { ancestor };
+        var targetCurrent = ancestor.Parent;
+        while (targetCurrent is not null)
+        {
+            toChain.Add(targetCurrent);
+            targetCurrent = targetCurrent.Parent;
+        }
+
+        if (!ReferenceEquals(fromChain[^1], toChain[^1]))
+        {
+            throw new ArgumentException(
+                "指定されたRenderObjectはこのRenderObjectと同じレンダーツリーに属していません。",
+                nameof(ancestor)
+            );
+        }
+
+        var fromIndex = fromChain.Count - 1;
+        var toIndex = toChain.Count - 1;
+        while (
+            fromIndex > 0
+            && toIndex > 0
+            && ReferenceEquals(fromChain[fromIndex - 1], toChain[toIndex - 1])
+        )
+        {
+            fromIndex--;
+            toIndex--;
+        }
+
+        var fromTransform = ComposePaintTransform(fromChain, fromIndex);
+        var toTransform = ComposePaintTransform(toChain, toIndex);
+        if (
+            !Matrix3x2.Invert(toTransform, out var inverseToTransform)
+            || !IsFinite(inverseToTransform)
+        )
+        {
+            return default;
+        }
+
+        return fromTransform * inverseToTransform;
+    }
+
+    /// <summary>子から祖先までのノード列に沿って<see cref="ApplyPaintTransform"/>を合成します。</summary>
+    /// <param name="chain">先頭を子、末尾側を祖先とするノード列。</param>
+    /// <param name="topIndex">合成を開始する祖先のインデックス。</param>
+    /// <returns>先頭ノードから<paramref name="topIndex"/>のノードへの変換行列。</returns>
+    private static Matrix3x2 ComposePaintTransform(List<RenderObject> chain, int topIndex)
+    {
+        var transform = Matrix3x2.Identity;
+        for (var index = topIndex; index > 0; index--)
+        {
+            chain[index].ApplyPaintTransform(chain[index - 1], ref transform);
+        }
+
+        return transform;
+    }
+
+    /// <summary>変換行列の全成分が有限値かどうかを判定します。</summary>
+    /// <param name="matrix">判定する変換行列。</param>
+    /// <returns>全成分が有限値の場合は<see langword="true"/>、それ以外は<see langword="false"/>です。</returns>
+    private static bool IsFinite(Matrix3x2 matrix) =>
+        float.IsFinite(matrix.M11)
+        && float.IsFinite(matrix.M12)
+        && float.IsFinite(matrix.M21)
+        && float.IsFinite(matrix.M22)
+        && float.IsFinite(matrix.M31)
+        && float.IsFinite(matrix.M32);
 
     /// <summary>描画の再実行を要求します。</summary>
     /// <remarks>

@@ -1,3 +1,4 @@
+using System.Numerics;
 using FloatSoda.Core;
 using FloatSoda.Engine.Abstractions.Input;
 using FloatSoda.Geometrics;
@@ -200,6 +201,32 @@ public abstract class RenderBox : RenderObject
     /// <param name="position">このRenderBoxのローカル座標系における判定位置。</param>
     /// <returns>自身がヒット対象の場合は<see langword="true"/>、それ以外の場合は<see langword="false"/>です。</returns>
     public virtual bool HitTestSelf(Offset position) => false;
+
+    /// <inheritdoc/>
+    /// <remarks>
+    /// 子の<see cref="BoxParentData.Offset"/>による平行移動を<paramref name="transform"/>へ合成します。
+    /// <see cref="BoxParentData"/>以外の親データを使用する派生型は、このメソッドをオーバーライドしてください。
+    /// </remarks>
+    /// <exception cref="InvalidOperationException">
+    /// <paramref name="child"/>の<see cref="RenderObject.ParentData"/>が<see cref="BoxParentData"/>ではありません。
+    /// </exception>
+    public override void ApplyPaintTransform(RenderObject child, ref Matrix3x2 transform)
+    {
+        base.ApplyPaintTransform(child, ref transform);
+
+        if (child.ParentData is not BoxParentData childParentData)
+        {
+            throw new InvalidOperationException(
+                $"{GetType().Name} の子には BoxParentData が必要ですが、{child.ParentData?.GetType().Name ?? "null"} が設定されています。BoxParentData 以外を使用する場合は ApplyPaintTransform をオーバーライドしてください。"
+            );
+        }
+
+        var offset = childParentData.Offset;
+        if (offset != Offset.Zero)
+        {
+            transform = Matrix3x2.CreateTranslation((float)offset.X, (float)offset.Y) * transform;
+        }
+    }
 
     /// <summary>このRenderBoxへ配信されたポインターイベントを処理します。</summary>
     /// <param name="pointerEvent">配信されたポインターイベント。</param>

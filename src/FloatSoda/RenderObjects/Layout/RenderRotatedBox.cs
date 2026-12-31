@@ -72,6 +72,17 @@ public class RenderRotatedBox : RenderProxyBox
             (r, transformed) => Child?.HitTest(r, transformed) ?? false
         );
 
+    /// <inheritdoc/>
+    /// <remarks>
+    /// <see cref="QuarterTurns"/>に応じた90度単位の回転と平行移動を<paramref name="transform"/>へ合成します。
+    /// </remarks>
+    public override void ApplyPaintTransform(RenderObject child, ref Matrix3x2 transform)
+    {
+        var next = transform;
+        base.ApplyPaintTransform(child, ref next);
+        transform = GetTransform() * next;
+    }
+
     private Matrix3x2 GetTransform() =>
         QuarterTurns switch
         {
