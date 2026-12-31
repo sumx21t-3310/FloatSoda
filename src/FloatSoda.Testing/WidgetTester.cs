@@ -35,6 +35,12 @@ public sealed class WidgetTester : IDisposable
     private const float DefaultViewportWidth = 800;
     private const float DefaultViewportHeight = 600;
 
+    /// <summary><see cref="PumpUntilSettled()"/>で使う<c>step</c>の既定値。Flutterの<c>pumpAndSettle</c>の<c>duration</c>と同じ100ミリ秒です。</summary>
+    private static readonly TimeSpan DefaultSettleStep = TimeSpan.FromMilliseconds(100);
+
+    /// <summary><see cref="PumpUntilSettled(TimeSpan)"/>で使う<c>timeout</c>の既定値。Flutterの<c>pumpAndSettle</c>と同じ10分です。</summary>
+    private static readonly TimeSpan DefaultSettleTimeout = TimeSpan.FromMinutes(10);
+
     /// <summary>
     /// ウィンドウを持たないバインディング。
     /// 本番と同じく、FrameSchedulerとGestureBindingをBuildOwnerに渡します。
@@ -198,6 +204,41 @@ public sealed class WidgetTester : IDisposable
     }
 
     /// <summary>
+    /// 予約済みのフレームコールバックと再構築がなくなるまで、100ミリ秒ずつ時計を進めてPumpを繰り返します。
+    /// 待つ時間の上限は、テスト時計で10分です。
+    /// </summary>
+    /// <returns>落ち着くまでに回したPumpの回数を結果に持つタスク。現在の実装では、完了済みのタスクを返します。</returns>
+    /// <exception cref="InvalidOperationException"><see cref="PumpWidget"/>をまだ呼んでいないとき。</exception>
+    /// <exception cref="ObjectDisposedException"><see cref="Dispose"/>のあとに呼んだとき。</exception>
+    /// <exception cref="WidgetAssertionException">
+    /// テスト時計で10分を過ぎても落ち着かないとき。繰り返し続けるアニメーションがあると、必ずこの例外になります。
+    /// </exception>
+    /// <remarks>
+    /// 既定値はFlutterの<c>pumpAndSettle()</c>と同じです。
+    /// 落ち着いたとみなす条件は<see cref="PumpUntilSettled(TimeSpan, TimeSpan)"/>と同じです。
+    /// </remarks>
+    public Task<int> PumpUntilSettled() => PumpUntilSettled(DefaultSettleStep);
+
+    /// <summary>
+    /// 予約済みのフレームコールバックと再構築がなくなるまで、<paramref name="step"/>ずつ時計を進めてPumpを繰り返します。
+    /// 待つ時間の上限は、テスト時計で10分です。
+    /// </summary>
+    /// <param name="step">1回のPumpで時計を進める時間。0より大きい必要があります。</param>
+    /// <returns>落ち着くまでに回したPumpの回数を結果に持つタスク。現在の実装では、完了済みのタスクを返します。</returns>
+    /// <exception cref="ArgumentOutOfRangeException"><paramref name="step"/>が0以下のとき。</exception>
+    /// <exception cref="InvalidOperationException"><see cref="PumpWidget"/>をまだ呼んでいないとき。</exception>
+    /// <exception cref="ObjectDisposedException"><see cref="Dispose"/>のあとに呼んだとき。</exception>
+    /// <exception cref="WidgetAssertionException">
+    /// テスト時計で10分を過ぎても落ち着かないとき。繰り返し続けるアニメーションがあると、必ずこの例外になります。
+    /// </exception>
+    /// <remarks>
+    /// 上限の既定値はFlutterの<c>pumpAndSettle</c>と同じです。
+    /// 落ち着いたとみなす条件は<see cref="PumpUntilSettled(TimeSpan, TimeSpan)"/>と同じです。
+    /// </remarks>
+    public Task<int> PumpUntilSettled(TimeSpan step) =>
+        PumpUntilSettled(step, DefaultSettleTimeout);
+
+    /// <summary>
     /// 予約済みのフレームコールバックと再構築がなくなるまで、<paramref name="step"/>ずつ時計を進めてPumpを繰り返します。
     /// Flutterの<c>pumpAndSettle</c>に相当します。
     /// </summary>
@@ -235,7 +276,6 @@ public sealed class WidgetTester : IDisposable
             if (Clock > endTime)
             {
                 throw new WidgetAssertionException(
-                    typeof(Widget),
                     $"PumpUntilSettled が {timeout} 以内に落ち着きませんでした({count}回 Pump しました)。"
                         + "繰り返し続けるアニメーションがあるときは、PumpUntilSettled ではなく Pump(TimeSpan) で必要な時間だけ進めてください。"
                 );
@@ -409,7 +449,6 @@ public sealed class WidgetTester : IDisposable
         // 3. 2件以上なら、件数を含むメッセージでWidgetAssertionExceptionを投げる。
         // 4. 1件なら、そのElementのWidgetをTにキャストして返す。
         //    Tに合わないときはWidgetAssertionExceptionを投げる。
-        // 【未決】WidgetAssertionExceptionの第1引数(type)の使い道。現状は未使用。
 
         ArgumentNullException.ThrowIfNull(finder);
         ObjectDisposedException.ThrowIf(_disposed, this);
@@ -418,16 +457,12 @@ public sealed class WidgetTester : IDisposable
 
         if (elements.Count == 0)
         {
-            throw new WidgetAssertionException(
-                typeof(T),
-                $"{finder.Description} が見つかりませんでした。"
-            );
+            throw new WidgetAssertionException($"{finder.Description} が見つかりませんでした。");
         }
 
         if (elements.Count > 1)
         {
             throw new WidgetAssertionException(
-                typeof(T),
                 $"{finder.Description} が{elements.Count}件見つかりました。1件に絞り込んでください。"
             );
         }
@@ -436,7 +471,6 @@ public sealed class WidgetTester : IDisposable
         if (found is not T widget)
         {
             throw new WidgetAssertionException(
-                typeof(T),
                 $"{finder.Description} は {found?.GetType().Name} で、{typeof(T).Name} ではありません。"
             );
         }

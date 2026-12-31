@@ -166,6 +166,8 @@ await tester.Pump();
 | `Pump(TimeSpan duration)` | アニメーションの途中経過を確かめるとき、または繰り返し続けるアニメーションを進めるとき | `duration` だけ時計を進めて1フレーム回して終わる |
 | `PumpUntilSettled(TimeSpan step, TimeSpan timeout)` | 有限時間で終わるアニメーションや再構築が、最後まで落ち着いた状態を確かめるとき | 未発火のフレームコールバック、再構築待ちの Element、未処理の継続タスクがなくなるまで `step` ずつ進める |
 
+`PumpUntilSettled` の引数は省略できます。`PumpUntilSettled()` は `step` が 100ms、`timeout` が 10 分になり、`PumpUntilSettled(step)` は `timeout` だけが 10 分になります。どちらの時間もテスト時計で測るため、実際に 10 分待つことはありません。
+
 ```csharp
 using var tester = new WidgetTester();
 await tester.PumpWidget(animatedRoot);
@@ -173,11 +175,8 @@ await tester.PumpWidget(animatedRoot);
 // 500ms 進めて途中経過を確かめる
 await tester.Pump(TimeSpan.FromMilliseconds(500));
 
-// 残りが終わるまで 100ms 刻みで進める（上限 10 秒）
-int frames = await tester.PumpUntilSettled(
-    TimeSpan.FromMilliseconds(100),
-    TimeSpan.FromSeconds(10)
-);
+// 残りが終わるまで、既定値の 100ms 刻み・上限 10 分で進める
+int frames = await tester.PumpUntilSettled();
 ```
 
 テスト時計を使うときは、次の条件に注意してください。

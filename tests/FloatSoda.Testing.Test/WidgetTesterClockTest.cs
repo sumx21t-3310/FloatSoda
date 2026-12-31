@@ -130,27 +130,22 @@ public class WidgetTesterClockTest
     public async Task PumpUntilSettled_FlutterのpumpAndSettle_control_testと同じ手順のとき_同じ結果になること()
     {
         // flutter_test の test/widget_tester_test.dart「pumpAndSettle control test」を移植したもの。
-        // Flutter の既定値(step 100ms、timeout 10分)を明示して渡す。
         // FloatSoda の Duration は init 専用なので、Duration を変える箇所ではコントローラーを作り直す。
         using var tester = new WidgetTester();
         var vsync = await PumpVsyncHost(tester);
-        var step = TimeSpan.FromMilliseconds(100);
-        var timeout = TimeSpan.FromMinutes(10);
         using var endless = new AnimationController
         {
             Vsync = vsync,
             Duration = TimeSpan.FromMinutes(525600),
         };
 
-        Assert.Equal(1, await tester.PumpUntilSettled(step, timeout));
+        Assert.Equal(1, await tester.PumpUntilSettled());
 
         endless.Forward();
-        await Assert.ThrowsAsync<WidgetAssertionException>(() =>
-            tester.PumpUntilSettled(step, timeout)
-        );
+        await Assert.ThrowsAsync<WidgetAssertionException>(() => tester.PumpUntilSettled());
 
         endless.Stop();
-        Assert.Equal(1, await tester.PumpUntilSettled(step, timeout));
+        Assert.Equal(1, await tester.PumpUntilSettled());
 
         using var oneSecond = new AnimationController
         {
@@ -159,7 +154,7 @@ public class WidgetTesterClockTest
         };
         oneSecond.Forward();
         // 0, 300, 600, 900, 1200ms
-        Assert.Equal(5, await tester.PumpUntilSettled(TimeSpan.FromMilliseconds(300), timeout));
+        Assert.Equal(5, await tester.PumpUntilSettled(TimeSpan.FromMilliseconds(300)));
     }
 
     [Fact]
@@ -293,6 +288,60 @@ public class WidgetTesterClockTest
         Assert.Equal(TimeSpan.FromMilliseconds(1100), tester.Clock);
         Assert.Equal(1.0, probe.Controller!.Value);
         Assert.Equal(AnimationStatus.Completed, probe.Controller.Status);
+    }
+
+    [Fact]
+    public async Task PumpUntilSettled_引数を省略したとき_100ms刻みで落ち着くまで進めること()
+    {
+        using var tester = new WidgetTester();
+        var probe = new Probe();
+        await tester.PumpWidget(new AnimatedWidget { Probe = probe });
+
+        var count = await tester.PumpUntilSettled();
+
+        Assert.Equal(11, count);
+        Assert.Equal(TimeSpan.FromMilliseconds(1100), tester.Clock);
+        Assert.Equal(AnimationStatus.Completed, probe.Controller!.Status);
+    }
+
+    [Fact]
+    public async Task PumpUntilSettled_引数を省略して止まらないTickerがあるとき_10分を過ぎるとWidgetAssertionExceptionを投げること()
+    {
+        using var tester = new WidgetTester();
+        await tester.PumpWidget(new EndlessTickerWidget { Probe = new Probe() });
+
+        await Assert.ThrowsAsync<WidgetAssertionException>(() => tester.PumpUntilSettled());
+
+        Assert.Equal(TimeSpan.FromMinutes(10) + TimeSpan.FromMilliseconds(100), tester.Clock);
+    }
+
+    [Fact]
+    public async Task PumpUntilSettled_stepだけ渡したとき_stepずつ進み上限は10分になること()
+    {
+        using var tester = new WidgetTester();
+        await tester.PumpWidget(new EndlessTickerWidget { Probe = new Probe() });
+
+        await Assert.ThrowsAsync<WidgetAssertionException>(() =>
+            tester.PumpUntilSettled(TimeSpan.FromMinutes(1))
+        );
+
+        // ちょうど 10 分では投げず、次の 1 分を進めた 11 分で投げる。
+        Assert.Equal(TimeSpan.FromMinutes(11), tester.Clock);
+    }
+
+    [Theory]
+    [InlineData(0)]
+    [InlineData(-1)]
+    public async Task PumpUntilSettled_stepだけ渡してstepが0以下のとき_ArgumentOutOfRangeExceptionを投げること(
+        int milliseconds
+    )
+    {
+        using var tester = new WidgetTester();
+        await tester.PumpWidget(new SizedBox());
+
+        await Assert.ThrowsAsync<ArgumentOutOfRangeException>(() =>
+            tester.PumpUntilSettled(TimeSpan.FromMilliseconds(milliseconds))
+        );
     }
 
     [Fact]
