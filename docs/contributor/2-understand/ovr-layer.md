@@ -68,7 +68,7 @@ OpenVR のイベントは、`VREventDispatcher` に `Register` した処理が�
 | 型 | ポーリング先 | 受け取るイベントの例 |
 | :-- | :-- | :-- |
 | `VRSystemEventDispatcher` | プロセス全体のシステムのイベントの待ち行列 | `VREvent_Quit`、デバイスの接続 |
-| `OverlayEventDispatcher` | そのオーバーレイ宛のイベントの待ち行列 | `VREvent_FocusEnter`、`VREvent_MouseMove`、`VREvent_MouseButtonDown` |
+| `OverlayEventDispatcher` | そのオーバーレイ宛のイベントの待ち行列 | `VREvent_MouseEnter`、`VREvent_MouseMove`、`VREvent_MouseButtonDown` |
 
 イベントを配るとき、ハンドラーの一覧は複製されます。そのため、ハンドラーの中で `Register` や `Unregister` を呼べます。
 

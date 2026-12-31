@@ -17,6 +17,7 @@
 
 ### Changed (Breaking)
 
+- `FloatSoda.OVR` の OpenVR バインディング(`openvr_api.cs` / `openvr_api.dll`)を v2.18.4 に更新。上流で名前や引数が変わったメンバー、削除されたメンバーは、旧来の書き方では参照できない。例: `EVREventType.VREvent_FocusEnter` / `VREvent_FocusLeave` は `VREvent_MouseEnter` / `VREvent_MouseLeave` に、`VREvent_OverlayFocusChanged` は `VREvent_OverlayMouseFocusChanged` になった。イベントの値は変わらない(#405)
 - `Child` の無い `Container` の大きさを Flutter に揃えた。親の制約が有限の軸では最大まで広がり、無限の軸では 0 になる。従来は緩い制約の下で 0 に縮んでいた。`Width` か `Height` の片方だけを指定した場合も、未指定の軸が広がる。0 のままにするなら、`Width = 0` と `Height = 0` を指定する(#268)
 
 ### Fixed

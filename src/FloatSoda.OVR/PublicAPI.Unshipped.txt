@@ -1,1 +1,137 @@
 #nullable enable
+FloatSoda.OVR.COpenVRContext.m_pVRRuntimeInformation -> nint
+*REMOVED*FloatSoda.OVR.CVRChaperoneSetup.CommitWorkingCopy(FloatSoda.OVR.EChaperoneConfigFile configFile) -> bool
+FloatSoda.OVR.CVRChaperoneSetup.CommitWorkingCopy(FloatSoda.OVR.EChaperoneConfigFile configFile, bool bSaveSetupStandingUsingStanding) -> bool
+*REMOVED*FloatSoda.OVR.CVRChaperoneSetup.ExportLiveToBuffer(System.Text.StringBuilder! pBuffer, ref uint pnBufferLength) -> bool
+FloatSoda.OVR.CVRChaperoneSetup.ExportLiveToBuffer(System.Text.StringBuilder! pBuffer, ref uint pnBufferLength, bool bSaveSetupStandingUsingStanding) -> bool
+FloatSoda.OVR.CVRChaperoneSetup.SetWorkingSetupStandingZeroPoseToRawTrackingPose(ref FloatSoda.OVR.HmdMatrix34_t pMatSetupStandingZeroPoseToRawTrackingPose) -> void
+*REMOVED*FloatSoda.OVR.CVRIPCResourceManagerClient.NewSharedVulkanImage(uint nImageFormat, uint nWidth, uint nHeight, bool bRenderable, bool bMappable, bool bComputeAccess, uint unMipLevels, uint unArrayLayerCount, uint unAdditionalVkCreateFlags, uint unAdditionalVkUsageFlags, ref ulong pSharedHandle) -> bool
+FloatSoda.OVR.CVRIPCResourceManagerClient.NewSharedVulkanImage(uint nImageFormat, uint nWidth, uint nHeight, bool bRenderable, bool bMappable, bool bDepthStencil, bool bComputeAccess, bool bMutable, uint unMipLevels, uint unArrayLayerCount, uint unAdditionalVkCreateFlags, uint unAdditionalVkUsageFlags, ref ulong pSharedHandle) -> bool
+FloatSoda.OVR.CVROverlay.GetOverlayLatchedTexture(ulong ulOverlayHandle, ref ulong pSharedHandle) -> FloatSoda.OVR.EVROverlayError
+FloatSoda.OVR.CVROverlay.WaitLatchSync(uint nTimeoutMs) -> FloatSoda.OVR.EVROverlayError
+FloatSoda.OVR.CVRRuntimeInformation
+FloatSoda.OVR.CVRRuntimeInformation.GetRequestedVulkanDeviceExtensions(FloatSoda.OVR.EVRVulkanDeviceRequirementType type, uint unBufferSize, string! pchValue, ref uint unRequiredSize) -> bool
+FloatSoda.OVR.CVRRuntimeInformation.GetRequestedVulkanInstanceExtensions(FloatSoda.OVR.EVRVulkanInstanceRequirementType type, uint unBufferSize, string! pchValue, ref uint unRequiredSize) -> bool
+FloatSoda.OVR.ECameraSettingsModel
+FloatSoda.OVR.ECameraSettingsModel.Default = 0 -> FloatSoda.OVR.ECameraSettingsModel
+FloatSoda.OVR.ECameraSettingsModel.SteamFrame = 1 -> FloatSoda.OVR.ECameraSettingsModel
+FloatSoda.OVR.ETrackedDeviceProperty.Prop_Hmd_AllowHeadCenterOffset_Bool = 2501 -> FloatSoda.OVR.ETrackedDeviceProperty
+FloatSoda.OVR.ETrackedDeviceProperty.Prop_Hmd_AppPreferencesSectionName_String = 2120 -> FloatSoda.OVR.ETrackedDeviceProperty
+FloatSoda.OVR.ETrackedDeviceProperty.Prop_Hmd_BlankOnFramerateChange_Bool = 2099 -> FloatSoda.OVR.ETrackedDeviceProperty
+FloatSoda.OVR.ETrackedDeviceProperty.Prop_Hmd_CameraSettingsModel_Int32 = 2122 -> FloatSoda.OVR.ETrackedDeviceProperty
+FloatSoda.OVR.ETrackedDeviceProperty.Prop_Hmd_ForceRoomViewOutsideChaperone_Bool = 2500 -> FloatSoda.OVR.ETrackedDeviceProperty
+FloatSoda.OVR.ETrackedDeviceProperty.Prop_Hmd_MaxRefreshRateForAppRenderModels_Float = 2123 -> FloatSoda.OVR.ETrackedDeviceProperty
+FloatSoda.OVR.ETrackedDeviceProperty.Prop_Hmd_RecommendedResolutionIsPerApp_Bool = 2121 -> FloatSoda.OVR.ETrackedDeviceProperty
+FloatSoda.OVR.ETrackedDeviceProperty.Prop_Hmd_RecommendedResolutionPixelsSteps_Int32 = 2118 -> FloatSoda.OVR.ETrackedDeviceProperty
+FloatSoda.OVR.ETrackedDeviceProperty.Prop_Reserved_1061 = 1061 -> FloatSoda.OVR.ETrackedDeviceProperty
+FloatSoda.OVR.ETrackedDeviceProperty.Prop_Reserved_1062 = 1062 -> FloatSoda.OVR.ETrackedDeviceProperty
+FloatSoda.OVR.ETrackedDeviceProperty.Prop_Reserved_2119 = 2119 -> FloatSoda.OVR.ETrackedDeviceProperty
+FloatSoda.OVR.ETrackedDeviceProperty.Prop_Reserved_3008 = 3008 -> FloatSoda.OVR.ETrackedDeviceProperty
+FloatSoda.OVR.ETrackedDeviceProperty.Prop_Reserved_6012 = 6012 -> FloatSoda.OVR.ETrackedDeviceProperty
+FloatSoda.OVR.EVRApplicationProperty.PlatformFamily_Uint64 = 71 -> FloatSoda.OVR.EVRApplicationProperty
+*REMOVED*FloatSoda.OVR.EVRApplicationType.VRApplication_Max = 14 -> FloatSoda.OVR.EVRApplicationType
+FloatSoda.OVR.EVRApplicationType.VRApplication_Max = 15 -> FloatSoda.OVR.EVRApplicationType
+FloatSoda.OVR.EVRApplicationType.VRApplication_RuntimeInformation = 14 -> FloatSoda.OVR.EVRApplicationType
+FloatSoda.OVR.EVREventType.VREvent_CapabilitiesChanged = 538 -> FloatSoda.OVR.EVREventType
+FloatSoda.OVR.EVREventType.VREvent_Compositor_StageOverrideCleared = 1421 -> FloatSoda.OVR.EVREventType
+*REMOVED*FloatSoda.OVR.EVREventType.VREvent_FocusEnter = 303 -> FloatSoda.OVR.EVREventType
+*REMOVED*FloatSoda.OVR.EVREventType.VREvent_FocusLeave = 304 -> FloatSoda.OVR.EVREventType
+*REMOVED*FloatSoda.OVR.EVREventType.VREvent_InputFocusCaptured = 400 -> FloatSoda.OVR.EVREventType
+*REMOVED*FloatSoda.OVR.EVREventType.VREvent_InputFocusChanged = 406 -> FloatSoda.OVR.EVREventType
+*REMOVED*FloatSoda.OVR.EVREventType.VREvent_InputFocusReleased = 401 -> FloatSoda.OVR.EVREventType
+FloatSoda.OVR.EVREventType.VREvent_MouseEnter = 303 -> FloatSoda.OVR.EVREventType
+FloatSoda.OVR.EVREventType.VREvent_MouseLeave = 304 -> FloatSoda.OVR.EVREventType
+*REMOVED*FloatSoda.OVR.EVREventType.VREvent_MutualSteamCapabilitiesChanged = 538 -> FloatSoda.OVR.EVREventType
+*REMOVED*FloatSoda.OVR.EVREventType.VREvent_OverlayFocusChanged = 307 -> FloatSoda.OVR.EVREventType
+*REMOVED*FloatSoda.OVR.EVREventType.VREvent_OverlayGamepadFocusGained = 511 -> FloatSoda.OVR.EVREventType
+*REMOVED*FloatSoda.OVR.EVREventType.VREvent_OverlayGamepadFocusLost = 512 -> FloatSoda.OVR.EVREventType
+FloatSoda.OVR.EVREventType.VREvent_OverlayMouseFocusChanged = 307 -> FloatSoda.OVR.EVREventType
+FloatSoda.OVR.EVREventType.VREvent_ReloadShaders = 708 -> FloatSoda.OVR.EVREventType
+*REMOVED*FloatSoda.OVR.EVREventType.VREvent_Reserved_0560 = 560 -> FloatSoda.OVR.EVREventType
+*REMOVED*FloatSoda.OVR.EVREventType.VREvent_Reserved_0561 = 561 -> FloatSoda.OVR.EVREventType
+FloatSoda.OVR.EVREventType.VREvent_Reserved_0564 = 564 -> FloatSoda.OVR.EVREventType
+FloatSoda.OVR.EVREventType.VREvent_Reserved_0815 = 815 -> FloatSoda.OVR.EVREventType
+FloatSoda.OVR.EVREventType.VREvent_Reserved_0816 = 816 -> FloatSoda.OVR.EVREventType
+FloatSoda.OVR.EVREventType.VREvent_Reserved_0825 = 825 -> FloatSoda.OVR.EVREventType
+FloatSoda.OVR.EVREventType.VREvent_Reserved_0830 = 830 -> FloatSoda.OVR.EVREventType
+FloatSoda.OVR.EVREventType.VREvent_Reserved_0831 = 831 -> FloatSoda.OVR.EVREventType
+FloatSoda.OVR.EVREventType.VREvent_Reserved_0874 = 874 -> FloatSoda.OVR.EVREventType
+*REMOVED*FloatSoda.OVR.EVREventType.VREvent_SwitchGamepadFocus = 519 -> FloatSoda.OVR.EVREventType
+FloatSoda.OVR.EVREventType.VREvent_VRInputFocusCaptured_DEPRECATED = 400 -> FloatSoda.OVR.EVREventType
+FloatSoda.OVR.EVREventType.VREvent_VRInputFocusChanged = 406 -> FloatSoda.OVR.EVREventType
+FloatSoda.OVR.EVREventType.VREvent_VRInputFocusReleased_DEPRECATED = 401 -> FloatSoda.OVR.EVREventType
+FloatSoda.OVR.EVRInitError.Driver_WirelessHmdNotConnectedAndNoSteam = 216 -> FloatSoda.OVR.EVRInitError
+FloatSoda.OVR.EVRInitError.Init_NotAvailableToRuntimeInformationApps = 171 -> FloatSoda.OVR.EVRInitError
+FloatSoda.OVR.EVRInitError.VendorSpecific_VRLink_NoAdapterFound = 1203 -> FloatSoda.OVR.EVRInitError
+FloatSoda.OVR.EVRInitError.VendorSpecific_VRLink_NoEncoderSupport = 1204 -> FloatSoda.OVR.EVRInitError
+FloatSoda.OVR.EVRPlatformFamily
+FloatSoda.OVR.EVRPlatformFamily.VRPlatform_Android = 3 -> FloatSoda.OVR.EVRPlatformFamily
+FloatSoda.OVR.EVRPlatformFamily.VRPlatform_Linux = 2 -> FloatSoda.OVR.EVRPlatformFamily
+FloatSoda.OVR.EVRPlatformFamily.VRPlatform_Unknown = 0 -> FloatSoda.OVR.EVRPlatformFamily
+FloatSoda.OVR.EVRPlatformFamily.VRPlatform_Windows = 1 -> FloatSoda.OVR.EVRPlatformFamily
+FloatSoda.OVR.EVRSubmitFlags.Submit_Reserved7 = 1048576 -> FloatSoda.OVR.EVRSubmitFlags
+FloatSoda.OVR.EVRSubmitFlags.Submit_Reserved8 = 2097152 -> FloatSoda.OVR.EVRSubmitFlags
+FloatSoda.OVR.EVRSubmitFlags.Submit_TextureWithPoseAndDepth = 24 -> FloatSoda.OVR.EVRSubmitFlags
+FloatSoda.OVR.EVRVulkanDeviceRequirementType
+FloatSoda.OVR.EVRVulkanDeviceRequirementType.VulkanDeviceRequirementType_Required = 0 -> FloatSoda.OVR.EVRVulkanDeviceRequirementType
+FloatSoda.OVR.EVRVulkanDeviceRequirementType.VulkanDeviceRequirementType_RequiredIfAvailable = 1 -> FloatSoda.OVR.EVRVulkanDeviceRequirementType
+FloatSoda.OVR.EVRVulkanInstanceRequirementType
+FloatSoda.OVR.EVRVulkanInstanceRequirementType.VulkanInstanceRequirementType_Required = 0 -> FloatSoda.OVR.EVRVulkanInstanceRequirementType
+FloatSoda.OVR.EVRVulkanInstanceRequirementType.VulkanInstanceRequirementType_RequiredIfAvailable = 1 -> FloatSoda.OVR.EVRVulkanInstanceRequirementType
+FloatSoda.OVR.IVRRuntimeInformation
+FloatSoda.OVR.IVRRuntimeInformation.IVRRuntimeInformation() -> void
+FloatSoda.OVR.VREvent_Capabilities_t
+FloatSoda.OVR.VREvent_Capabilities_t.VREvent_Capabilities_t() -> void
+FloatSoda.OVR.VREvent_Capabilities_t.bLocalChanged -> bool
+FloatSoda.OVR.VREvent_Capabilities_t.bRemoteChanged -> bool
+FloatSoda.OVR.VREvent_Data_t.standingZeroPoseReset -> FloatSoda.OVR.VREvent_StandingZeroPoseReset_t
+FloatSoda.OVR.VREvent_SeatedZeroPoseReset_t.bResetManually -> bool
+FloatSoda.OVR.VREvent_StandingZeroPoseReset_t
+FloatSoda.OVR.VREvent_StandingZeroPoseReset_t.VREvent_StandingZeroPoseReset_t() -> void
+FloatSoda.OVR.VREvent_StandingZeroPoseReset_t.bResetManually -> bool
+FloatSoda.OVR.VREyeTrackingData_t.bEyeOpennessValid -> bool
+FloatSoda.OVR.VREyeTrackingData_t.flEyeOpenness0 -> float
+FloatSoda.OVR.VREyeTrackingData_t.flEyeOpenness1 -> float
+FloatSoda.OVR.VROverlayFlags.Reserved_30 = 1073741824 -> FloatSoda.OVR.VROverlayFlags
+FloatSoda.OVR.VROverlayFlags.Reserved_4 = 16 -> FloatSoda.OVR.VROverlayFlags
+FloatSoda.OVR.VRTextureMotionInfo_t.mDeltaPose -> FloatSoda.OVR.HmdMatrix34_t
+*REMOVED*FloatSoda.OVR.VRTextureMotionInfo_t.mDeltaPose -> FloatSoda.OVR.HmdMatrix44_t
+*REMOVED*const FloatSoda.OVR.OpenVR.IVRChaperoneSetup_Version = "IVRChaperoneSetup_006" -> string!
+const FloatSoda.OVR.OpenVR.IVRChaperoneSetup_Version = "IVRChaperoneSetup_007" -> string!
+*REMOVED*const FloatSoda.OVR.OpenVR.IVRIPCResourceManagerClient_Version = "IVRIPCResourceManagerClient_003" -> string!
+const FloatSoda.OVR.OpenVR.IVRIPCResourceManagerClient_Version = "IVRIPCResourceManagerClient_004" -> string!
+*REMOVED*const FloatSoda.OVR.OpenVR.IVRInput_Version = "IVRInput_011" -> string!
+const FloatSoda.OVR.OpenVR.IVRInput_Version = "IVRInput_012" -> string!
+*REMOVED*const FloatSoda.OVR.OpenVR.IVROverlay_Version = "IVROverlay_028" -> string!
+const FloatSoda.OVR.OpenVR.IVROverlay_Version = "IVROverlay_029" -> string!
+const FloatSoda.OVR.OpenVR.IVRRuntimeInformation_Version = "IVRRuntimeInformation_001" -> string!
+const FloatSoda.OVR.OpenVR.k_nSteamVRVersionBuild = 4 -> uint
+*REMOVED*const FloatSoda.OVR.OpenVR.k_nSteamVRVersionBuild = 6 -> uint
+*REMOVED*const FloatSoda.OVR.OpenVR.k_nSteamVRVersionMinor = 15 -> uint
+const FloatSoda.OVR.OpenVR.k_nSteamVRVersionMinor = 18 -> uint
+const FloatSoda.OVR.OpenVR.k_pch_App_DisableStageRecentering1_0_Bool = "disableStageRecentering1_0" -> string!
+const FloatSoda.OVR.OpenVR.k_pch_Camera_AllowBubbleInImmersiveApps = "AllowBubbleInImmersiveApps" -> string!
+const FloatSoda.OVR.OpenVR.k_pch_Perf_DrawPerfCriteriaGameTextures_Int = "drawPerfCriteriaGameTextures" -> string!
+const FloatSoda.OVR.OpenVR.k_pch_Perf_DrawPerfCriteriaOverlay_Bool = "drawPerfCriteriaOverlay" -> string!
+const FloatSoda.OVR.OpenVR.k_pch_SteamVR_AppMotionVectors_Bool = "appMotionVectors" -> string!
+const FloatSoda.OVR.OpenVR.k_pch_SteamVR_DefaultPerAppRefreshRate = "defaultPerAppRefreshRate" -> string!
+const FloatSoda.OVR.OpenVR.k_pch_SteamVR_DepthReprojectionMeshGridResolution_Int32 = "depthReprojectionMeshGridResolution" -> string!
+const FloatSoda.OVR.OpenVR.k_pch_SteamVR_DepthReprojectionMeshIgnoreMotionVectors_Bool = "depthReprojectionMeshIgnoreMotionVectors" -> string!
+const FloatSoda.OVR.OpenVR.k_pch_SteamVR_DepthReprojectionMeshScale_Float = "depthReprojectionMeshScale" -> string!
+const FloatSoda.OVR.OpenVR.k_pch_SteamVR_DepthReprojectionMesh_Bool = "depthReprojectionMesh" -> string!
+const FloatSoda.OVR.OpenVR.k_pch_SteamVR_DepthReprojectionOverride_Int32 = "depthReprojectionOverride" -> string!
+const FloatSoda.OVR.OpenVR.k_pch_SteamVR_DepthReprojection_Bool = "depthReprojection" -> string!
+const FloatSoda.OVR.OpenVR.k_pch_SteamVR_DisableLinuxWaitForPresent_Bool = "disableLinuxWaitForPresent" -> string!
+const FloatSoda.OVR.OpenVR.k_pch_SteamVR_DisableMotionSmoothingReferenceAlign_Bool = "disableMotionSmoothingReferenceAlign" -> string!
+const FloatSoda.OVR.OpenVR.k_pch_SteamVR_DominantEye_Int32 = "dominantEye" -> string!
+const FloatSoda.OVR.OpenVR.k_pch_SteamVR_EnvironmentMode_Int = "environmentMode" -> string!
+const FloatSoda.OVR.OpenVR.k_pch_SteamVR_ForceDisableLinuxVulkanAsync_Bool = "forceDisableLinuxVulkanAsync" -> string!
+const FloatSoda.OVR.OpenVR.k_pch_SteamVR_LinuxPipewireForceRouting_Bool = "linuxPipewireForceRouting" -> string!
+const FloatSoda.OVR.OpenVR.k_pch_SteamVR_PerformanceProfile_String = "performanceProfile" -> string!
+const FloatSoda.OVR.OpenVR.k_pch_SteamVR_SceneRotationOnlyReprojection_Bool = "sceneRotationOnlyReprojection" -> string!
+const FloatSoda.OVR.OpenVR.k_pch_SteamVR_UnifiedPerAppRefreshRateAndThrottling = "unifiedPerAppRefreshRateAndThrottling" -> string!
+const FloatSoda.OVR.OpenVR.k_pch_SteamVR_WarpMeshWireframe_Bool = "warpMeshWireframe" -> string!
+const FloatSoda.OVR.OpenVR.k_pch_XRStationaryReferenceCache_Section = "XRStationaryReferenceCache" -> string!
+const FloatSoda.OVR.OpenVR.k_pch_audio_SpatializeApp_Bool = "enableSpatialize" -> string!
+const FloatSoda.OVR.OpenVR.k_pch_audio_SpatializeSurround_Bool = "enableSpatializeSurround" -> string!
+const FloatSoda.OVR.OpenVR.k_pch_audio_Spatialize_Bool = "enableSpatializeGlobal" -> string!
