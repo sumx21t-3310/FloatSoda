@@ -3,12 +3,12 @@ using FloatSoda.OVR.Exceptions.Resources;
 namespace FloatSoda.OVR.Exceptions;
 
 /// <summary>
-/// Thrown when an OpenVR notification operation (<see cref="EVRNotificationError"/>) fails.
+/// OpenVR の通知操作が失敗した場合(<see cref="EVRNotificationError"/>)にスローされる例外です。
 /// </summary>
 public class VRNotificationException(string message, EVRNotificationError errorCode)
     : OpenVRSystemException<EVRNotificationError>(message, errorCode)
 {
-    /// <summary>Creates an exception with a message derived from <paramref name="errorCode"/>.</summary>
+    /// <summary><paramref name="errorCode"/> に対応するメッセージを持つ例外を作成します。</summary>
     public VRNotificationException(EVRNotificationError errorCode)
         : this(GetMessage(errorCode), errorCode) { }
 
@@ -28,7 +28,7 @@ public class VRNotificationException(string message, EVRNotificationError errorC
             _ => string.Format(ExceptionMessages.VRNotificationException_UnexpectedError, error),
         };
 
-    /// <summary>Throws a <see cref="VRNotificationException"/> if <paramref name="error"/> indicates a failure.</summary>
+    /// <summary><paramref name="error"/> が失敗を示す場合に <see cref="VRNotificationException"/> をスローします。</summary>
     public static void ThrowIfError(EVRNotificationError error)
     {
         if (error == EVRNotificationError.OK)

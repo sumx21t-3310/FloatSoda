@@ -1,11 +1,11 @@
 ﻿namespace FloatSoda.OVR.Overlay;
 
-/// <summary>Resolves logical tracked-device roles to their current OpenVR device indices.</summary>
+/// <summary>トラッキングデバイスの論理的な役割を、現在の OpenVR デバイスインデックスに解決します。</summary>
 public static class TrackedDeviceResolver
 {
-    /// <summary>Gets the current OpenVR index for <paramref name="device"/>.</summary>
-    /// <param name="device">The logical device role to resolve.</param>
-    /// <returns>The tracked-device index, or <see cref="OpenVR.k_unTrackedDeviceIndexInvalid"/> when no matching device is connected.</returns>
+    /// <summary><paramref name="device"/> の現在の OpenVR インデックスを取得します。</summary>
+    /// <param name="device">解決するデバイスの論理的な役割。</param>
+    /// <returns>トラッキングデバイスのインデックス。該当するデバイスが接続されていない場合は <see cref="OpenVR.k_unTrackedDeviceIndexInvalid"/>。</returns>
     public static uint ResolveIndex(this TrackedDevice device) =>
         device switch
         {
@@ -20,15 +20,15 @@ public static class TrackedDeviceResolver
         };
 }
 
-/// <summary>Identifies a tracked device by its logical role rather than a transient OpenVR index.</summary>
+/// <summary>変動する OpenVR のインデックスではなく、論理的な役割でトラッキングデバイスを識別します。</summary>
 public enum TrackedDevice
 {
-    /// <summary>The controller currently assigned to the left hand.</summary>
+    /// <summary>現在、左手に割り当てられているコントローラー。</summary>
     LeftController,
 
-    /// <summary>The controller currently assigned to the right hand.</summary>
+    /// <summary>現在、右手に割り当てられているコントローラー。</summary>
     RightController,
 
-    /// <summary>The head-mounted display.</summary>
+    /// <summary>ヘッドマウントディスプレイ。</summary>
     HMD,
 }

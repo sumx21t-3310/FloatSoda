@@ -3,7 +3,7 @@ using FloatSoda.OVR.Exceptions.Resources;
 namespace FloatSoda.OVR.Exceptions;
 
 /// <summary>
-/// Thrown when an OpenVR tracked device property operation (<see cref="ETrackedPropertyError"/>) fails.
+/// OpenVR のトラッキングデバイスのプロパティ操作が失敗した場合(<see cref="ETrackedPropertyError"/>)にスローされる例外です。
 /// </summary>
 public class TrackedPropertyException(string message, ETrackedPropertyError errorCode)
     : OpenVRSystemException<ETrackedPropertyError>(message, errorCode)
@@ -46,7 +46,7 @@ public class TrackedPropertyException(string message, ETrackedPropertyError erro
             _ => string.Format(ExceptionMessages.TrackedPropertyException_UnexpectedError, error),
         };
 
-    /// <summary>Throws a <see cref="TrackedPropertyException"/> if <paramref name="error"/> indicates a failure.</summary>
+    /// <summary><paramref name="error"/> が失敗を示す場合に <see cref="TrackedPropertyException"/> をスローします。</summary>
     public static void ThrowIfError(ETrackedPropertyError error)
     {
         if (error == ETrackedPropertyError.TrackedProp_Success)

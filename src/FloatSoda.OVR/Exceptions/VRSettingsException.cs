@@ -3,12 +3,12 @@ using FloatSoda.OVR.Exceptions.Resources;
 namespace FloatSoda.OVR.Exceptions;
 
 /// <summary>
-/// Thrown when an OpenVR settings operation (<see cref="EVRSettingsError"/>) fails.
+/// OpenVR の設定操作が失敗した場合(<see cref="EVRSettingsError"/>)にスローされる例外です。
 /// </summary>
 public class VRSettingsException(string message, EVRSettingsError errorCode)
     : OpenVRSystemException<EVRSettingsError>(message, errorCode)
 {
-    /// <summary>Creates an exception with a message derived from <paramref name="errorCode"/>.</summary>
+    /// <summary><paramref name="errorCode"/> に対応するメッセージを持つ例外を作成します。</summary>
     public VRSettingsException(EVRSettingsError errorCode)
         : this(GetMessage(errorCode), errorCode) { }
 
@@ -27,7 +27,7 @@ public class VRSettingsException(string message, EVRSettingsError errorCode)
             _ => string.Format(ExceptionMessages.VRSettingsException_UnexpectedError, error),
         };
 
-    /// <summary>Throws a <see cref="VRSettingsException"/> if <paramref name="error"/> indicates a failure.</summary>
+    /// <summary><paramref name="error"/> が失敗を示す場合に <see cref="VRSettingsException"/> をスローします。</summary>
     public static void ThrowIfError(EVRSettingsError error)
     {
         if (error == EVRSettingsError.None)

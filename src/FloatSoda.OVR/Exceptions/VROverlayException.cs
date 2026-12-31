@@ -3,12 +3,12 @@ using FloatSoda.OVR.Exceptions.Resources;
 namespace FloatSoda.OVR.Exceptions;
 
 /// <summary>
-/// Thrown when an OpenVR overlay operation (<see cref="EVROverlayError"/>) fails.
+/// OpenVR のオーバーレイ操作が失敗した場合(<see cref="EVROverlayError"/>)にスローされる例外です。
 /// </summary>
 public class VROverlayException(string message, EVROverlayError errorCode)
     : OpenVRSystemException<EVROverlayError>(message, errorCode)
 {
-    /// <summary>Creates an exception with a message derived from <paramref name="errorCode"/>.</summary>
+    /// <summary><paramref name="errorCode"/> に対応するメッセージを持つ例外を作成します。</summary>
     public VROverlayException(EVROverlayError errorCode)
         : this(GetMessage(errorCode), errorCode) { }
 
@@ -57,7 +57,7 @@ public class VROverlayException(string message, EVROverlayError errorCode)
         };
     }
 
-    /// <summary>Throws a <see cref="VROverlayException"/> if <paramref name="error"/> indicates a failure.</summary>
+    /// <summary><paramref name="error"/> が失敗を示す場合に <see cref="VROverlayException"/> をスローします。</summary>
     public static void ThrowIfError(EVROverlayError error)
     {
         if (error == EVROverlayError.None)
@@ -66,7 +66,7 @@ public class VROverlayException(string message, EVROverlayError errorCode)
         throw new VROverlayException(error);
     }
 
-    /// <summary>Throws a <see cref="VROverlayException"/> if <paramref name="handle"/> is an invalid overlay handle.</summary>
+    /// <summary><paramref name="handle"/> が無効なオーバーレイハンドルの場合に <see cref="VROverlayException"/> をスローします。</summary>
     public static void ThrowIfInvalidHandle(ulong handle)
     {
         if (handle == OpenVR.k_ulOverlayHandleInvalid)

@@ -2,28 +2,28 @@
 
 namespace FloatSoda.OVR.Math
 {
-    /// <summary>Converts matrices between <see cref="Matrix4x4"/> and OpenVR representations.</summary>
+    /// <summary><see cref="Matrix4x4"/> と OpenVR の行列表現を相互に変換します。</summary>
     public static class MatrixExtension
     {
         /// <summary>
-        /// Converts a <see cref="Matrix4x4"/> to a <see cref="HmdMatrix34_t"/>.
+        /// <see cref="Matrix4x4"/> を <see cref="HmdMatrix34_t"/> に変換します。
         /// System.Numerics は行優先 (Row-major)、OpenVR は列優先 (Column-major) のため、
-        /// 転置しながら3x4行列に変換する。平行移動成分は M41/M42/M43 から取得。
+        /// 転置しながら3x4行列に変換します。平行移動成分は M41/M42/M43 から取得します。
         /// <br/>
         /// <br/>
-        /// From (Row-major 4x4): <br/>
+        /// 変換元(行優先の4x4行列): <br/>
         /// M11 M12 M13 M14 <br/>
         /// M21 M22 M23 M24 <br/>
         /// M31 M32 M33 M34 <br/>
         /// M41 M42 M43 M44 <br/>
         /// <br/>
-        /// To (Column-major 3x4): <br/>
+        /// 変換先(列優先の3x4行列): <br/>
         /// M11 M12 M13 M41 <br/>
         /// M21 M22 M23 M42 <br/>
         /// M31 M32 M33 M43
         /// </summary>
-        /// <param name="matrix">The matrix to convert.</param>
-        /// <returns>The equivalent OpenVR matrix.</returns>
+        /// <param name="matrix">変換する行列。</param>
+        /// <returns>同じ変換を表す OpenVR の行列。</returns>
         public static HmdMatrix34_t ToHmdMatrix34_t(this Matrix4x4 matrix)
         {
             return new HmdMatrix34_t
@@ -44,23 +44,23 @@ namespace FloatSoda.OVR.Math
         }
 
         /// <summary>
-        /// Converts a <see cref="HmdMatrix34_t"/> to a <see cref="Matrix4x4"/>.
-        /// Column-major の3x4行列を Row-major の4x4行列に変換する。
+        /// <see cref="HmdMatrix34_t"/> を <see cref="Matrix4x4"/> に変換します。
+        /// 列優先 (Column-major) の3x4行列を、行優先 (Row-major) の4x4行列に変換します。
         /// <br/>
         /// <br/>
-        /// From (Column-major 3x4): <br/>
+        /// 変換元(列優先の3x4行列): <br/>
         /// m0 m1 m2  m3  <br/>
         /// m4 m5 m6  m7  <br/>
         /// m8 m9 m10 m11 <br/>
         /// <br/>
-        /// To (Row-major 4x4): <br/>
+        /// 変換先(行優先の4x4行列): <br/>
         /// m0 m1 m2  0 <br/>
         /// m4 m5 m6  0 <br/>
         /// m8 m9 m10 0 <br/>
         /// m3 m7 m11 1
         /// </summary>
-        /// <param name="matrix">The OpenVR matrix to convert.</param>
-        /// <returns>The equivalent numerics matrix.</returns>
+        /// <param name="matrix">変換する OpenVR の行列。</param>
+        /// <returns>同じ変換を表す <see cref="Matrix4x4"/>。</returns>
         public static Matrix4x4 ToMatrix4x4(this HmdMatrix34_t matrix)
         {
             return new Matrix4x4(

@@ -1,42 +1,42 @@
 namespace FloatSoda.OVR.Overlay;
 
-/// <summary>Exposes the capabilities shared by every OpenVR overlay.</summary>
+/// <summary>すべての OpenVR オーバーレイに共通する機能を公開します。</summary>
 public interface IOverlay : IDisposable
 {
-    /// <summary>Gets the identity that owns the native overlay handle.</summary>
+    /// <summary>ネイティブオーバーレイハンドルを所有する識別情報を取得します。</summary>
     IOverlayIdentity Identity { get; }
 
-    /// <summary>Gets the overlay opacity controller.</summary>
+    /// <summary>オーバーレイの不透明度を操作するオブジェクトを取得します。</summary>
     OverlayOpacity Opacity { get; }
 
-    /// <summary>Gets the physical-width controller.</summary>
+    /// <summary>オーバーレイの物理的な幅を操作するオブジェクトを取得します。</summary>
     OverlayWidthInMeters WidthInMeters { get; }
 
-    /// <summary>Gets the curvature controller.</summary>
+    /// <summary>オーバーレイの曲率を操作するオブジェクトを取得します。</summary>
     OverlayCurvature Curvature { get; }
 
-    /// <summary>Gets the texture controller.</summary>
+    /// <summary>オーバーレイのテクスチャを操作するオブジェクトを取得します。</summary>
     OverlayTexture Texture { get; }
 
-    /// <summary>Gets the OpenVR flag collection.</summary>
+    /// <summary>OpenVR のオーバーレイフラグを操作するオブジェクトを取得します。</summary>
     OverlayState State { get; }
 
-    /// <summary>Gets the haptic-feedback controller.</summary>
+    /// <summary>触覚フィードバックを操作するオブジェクトを取得します。</summary>
     OverlayVibration Vibration { get; }
 
-    /// <summary>Gets the input configuration and state.</summary>
+    /// <summary>入力の設定と状態を扱うオブジェクトを取得します。</summary>
     OverlayInput Input { get; }
 
-    /// <summary>Gets the event dispatcher scoped to this overlay.</summary>
+    /// <summary>このオーバーレイ宛てのイベントだけを扱うディスパッチャーを取得します。</summary>
     OverlayEventDispatcher EventDispatcher { get; }
 }
 
-/// <summary>Exposes common overlay capabilities with a strongly typed identity.</summary>
-/// <typeparam name="TIdentity">The overlay identity type.</typeparam>
+/// <summary>オーバーレイの共通機能を、型付きの識別情報とともに公開します。</summary>
+/// <typeparam name="TIdentity">オーバーレイの識別情報の型。</typeparam>
 public interface IOverlay<out TIdentity> : IOverlay
     where TIdentity : IOverlayIdentity
 {
-    /// <summary>Gets the strongly typed overlay identity.</summary>
+    /// <summary>オーバーレイの型付きの識別情報を取得します。</summary>
     new TIdentity Identity { get; }
 }
 
@@ -46,34 +46,34 @@ public interface IOverlay<out TIdentity> : IOverlay
 /// </summary>
 public interface IDashboardOverlay : IOverlay<DashboardOverlayIdentity>
 {
-    /// <summary>Gets the texture controller for the dashboard thumbnail.</summary>
+    /// <summary>ダッシュボードのサムネイルのテクスチャを操作するオブジェクトを取得します。</summary>
     OverlayTexture Thumbnail { get; }
 }
 
-/// <summary>Represents an overlay that can be positioned and explicitly shown or hidden.</summary>
+/// <summary>位置を指定でき、明示的に表示・非表示を切り替えられるオーバーレイを表します。</summary>
 public interface IMovableOverlay : IOverlay
 {
-    /// <summary>Gets the visibility controller.</summary>
+    /// <summary>オーバーレイの表示状態を操作するオブジェクトを取得します。</summary>
     OverlayVisibility Visibility { get; }
 
-    /// <summary>Gets the ray-intersection service.</summary>
+    /// <summary>レイとの交差判定を行うオブジェクトを取得します。</summary>
     OverlayIntersection Intersection { get; }
 
-    /// <summary>Gets the overlay transform.</summary>
+    /// <summary>オーバーレイのトランスフォームを取得します。</summary>
     OverlayTransform Transform { get; }
 }
 
-/// <summary>Represents a movable overlay with a strongly typed transform.</summary>
-/// <typeparam name="TTransform">The transform type supported by the overlay.</typeparam>
+/// <summary>型付きのトランスフォームを持つ、移動可能なオーバーレイを表します。</summary>
+/// <typeparam name="TTransform">オーバーレイが対応するトランスフォームの型。</typeparam>
 public interface IMovableOverlay<out TTransform> : IMovableOverlay
     where TTransform : OverlayTransform
 {
-    /// <summary>Gets the strongly typed overlay transform.</summary>
+    /// <summary>オーバーレイの型付きのトランスフォームを取得します。</summary>
     new TTransform Transform { get; }
 }
 
-/// <summary>Provides capability objects for a SteamVR dashboard overlay.</summary>
-/// <param name="identity">The identity that owns the dashboard handles.</param>
+/// <summary>SteamVR ダッシュボードオーバーレイの各機能を操作するオブジェクトを提供します。</summary>
+/// <param name="identity">ダッシュボードのハンドルを所有する識別情報。</param>
 public class DashboardOverlay(DashboardOverlayIdentity identity) : IDashboardOverlay
 {
     /// <inheritdoc />
@@ -112,9 +112,9 @@ public class DashboardOverlay(DashboardOverlayIdentity identity) : IDashboardOve
     public OverlayTexture Thumbnail { get; } = new(identity.ThumbnailHandle);
 }
 
-/// <summary>Provides common capability objects for an overlay with an explicit transform.</summary>
-/// <typeparam name="TTransform">The transform type supported by the overlay.</typeparam>
-/// <param name="identity">The identity that owns the overlay handle.</param>
+/// <summary>トランスフォームを明示的に指定するオーバーレイの、共通機能を操作するオブジェクトを提供します。</summary>
+/// <typeparam name="TTransform">オーバーレイが対応するトランスフォームの型。</typeparam>
+/// <param name="identity">オーバーレイハンドルを所有する識別情報。</param>
 public abstract class MovableOverlay<TTransform>(OverlayIdentity identity)
     : IMovableOverlay<TTransform>
     where TTransform : OverlayTransform
@@ -161,8 +161,8 @@ public abstract class MovableOverlay<TTransform>(OverlayIdentity identity)
     public abstract TTransform Transform { get; }
 }
 
-/// <summary>Represents an overlay positioned relative to a tracked device.</summary>
-/// <param name="identity">The identity that owns the overlay handle.</param>
+/// <summary>トラッキングデバイスからの相対位置に配置されるオーバーレイを表します。</summary>
+/// <param name="identity">オーバーレイハンドルを所有する識別情報。</param>
 public class DeviceTrackedOverlay(OverlayIdentity identity)
     : MovableOverlay<DeviceTrackedOverlayTransform>(identity)
 {
@@ -170,8 +170,8 @@ public class DeviceTrackedOverlay(OverlayIdentity identity)
     public override DeviceTrackedOverlayTransform Transform { get; } = new(identity.Handle);
 }
 
-/// <summary>Represents an overlay positioned absolutely in a tracking universe.</summary>
-/// <param name="identity">The identity that owns the overlay handle.</param>
+/// <summary>トラッキング空間内の絶対位置に配置されるオーバーレイを表します。</summary>
+/// <param name="identity">オーバーレイハンドルを所有する識別情報。</param>
 public class WorldSpaceOverlay(OverlayIdentity identity)
     : MovableOverlay<WorldOverlayTransform>(identity)
 {

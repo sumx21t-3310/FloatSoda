@@ -3,7 +3,7 @@ using FloatSoda.OVR.Exceptions.Resources;
 namespace FloatSoda.OVR.Exceptions;
 
 /// <summary>
-/// Thrown when an OpenVR render model operation (<see cref="EVRRenderModelError"/>) fails.
+/// OpenVR のレンダーモデル操作が失敗した場合(<see cref="EVRRenderModelError"/>)にスローされる例外です。
 /// </summary>
 public class VRRenderModelException(string message, EVRRenderModelError errorCode)
     : OpenVRSystemException<EVRRenderModelError>(message, errorCode)
@@ -38,7 +38,7 @@ public class VRRenderModelException(string message, EVRRenderModelError errorCod
             _ => string.Format(ExceptionMessages.VRRenderModelException_UnexpectedError, error),
         };
 
-    /// <summary>Throws a <see cref="VRRenderModelException"/> if <paramref name="error"/> indicates a failure.</summary>
+    /// <summary><paramref name="error"/> が失敗を示す場合に <see cref="VRRenderModelException"/> をスローします。</summary>
     public static void ThrowIfError(EVRRenderModelError error)
     {
         if (error == EVRRenderModelError.None)

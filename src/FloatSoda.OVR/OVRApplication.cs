@@ -3,46 +3,46 @@ using FloatSoda.OVR.Exceptions;
 
 namespace FloatSoda.OVR;
 
-/// <summary>Specifies the capabilities and startup behavior requested from OpenVR.</summary>
+/// <summary>OpenVR に要求する機能と起動時の動作を指定します。</summary>
 public enum ApplicationType
 {
     /// <summary>
-    /// A 3D application that will be drawing an environment.
+    /// 3D 環境を描画するアプリケーションです。
     /// </summary>
     Scene = EVRApplicationType.VRApplication_Scene,
 
     /// <summary>
-    /// An application that only interacts with overlays or the dashboard.
+    /// オーバーレイまたはダッシュボードだけを操作するアプリケーションです。
     /// </summary>
     Overlay = EVRApplicationType.VRApplication_Overlay,
 
     /// <summary>
-    /// The application will not start SteamVR. If it is not already running
-    /// the call with VR_Init will fail with <see cref="EVRInitError.Init_NoServerForBackgroundApp"/>.
+    /// SteamVR を起動しないアプリケーションです。SteamVR が起動していない場合、
+    /// VR_Init の呼び出しは <see cref="EVRInitError.Init_NoServerForBackgroundApp"/> で失敗します。
     /// </summary>
     Background = EVRApplicationType.VRApplication_Background,
 
     /// <summary>
-    /// The application will start up even if no hardware is present. Only the IVRSettings
-    /// and IVRApplications interfaces are guaranteed to work. This application type is
-    /// appropriate for things like installers.
+    /// ハードウェアが接続されていなくても起動するアプリケーションです。動作が保証されるのは、
+    /// IVRSettings と IVRApplications のインターフェースだけです。
+    /// インストーラーなどに適しています。
     /// </summary>
     Utility = EVRApplicationType.VRApplication_Utility,
 
-    /// <summary>An application that does not fit one of the specialized OpenVR categories.</summary>
+    /// <summary>OpenVR のほかの種別に当てはまらないアプリケーションです。</summary>
     Other = EVRApplicationType.VRApplication_Other,
 }
 
 /// <summary>
-/// A validated SteamVR application key. Restricted to ASCII lowercase letters, digits,
-/// dots, and underscores, and must not exceed 127 characters — OpenVR's
-/// <c>k_unMaxApplicationKeyLength</c> is 128, including the null terminator.
+/// SteamVR のアプリケーションキーです。使用できる文字は、ASCII の小文字、数字、ドット、
+/// アンダースコアです。長さは127文字以内です。OpenVR の
+/// <c>k_unMaxApplicationKeyLength</c> は、終端の null 文字を含めて128です。
 /// </summary>
 public readonly record struct AppKey(string Value)
 {
-    /// <summary>Gets the validated application key.</summary>
-    /// <exception cref="ArgumentOutOfRangeException">The value contains more than 127 characters.</exception>
-    /// <exception cref="FormatException">The value is empty or contains an unsupported character.</exception>
+    /// <summary>アプリケーションキーの文字列を取得します。</summary>
+    /// <exception cref="ArgumentOutOfRangeException"><c>init</c> アクセサーに渡した値が127文字を超える場合。</exception>
+    /// <exception cref="FormatException"><c>init</c> アクセサーに渡した値が空、または使用できない文字を含む場合。</exception>
     public string Value
     {
         get;
@@ -57,39 +57,39 @@ public readonly record struct AppKey(string Value)
         }
     } = Value;
 
-    /// <summary>Returns the application key.</summary>
+    /// <summary>アプリケーションキーの文字列を返します。</summary>
     public override string ToString() => Value;
 
-    /// <summary>Returns the string value of a validated application key.</summary>
-    /// <param name="key">The application key to convert.</param>
+    /// <summary>アプリケーションキーを文字列に変換します。</summary>
+    /// <param name="key">変換するアプリケーションキー。</param>
     public static implicit operator string(AppKey key) => key.Value;
 }
 
-/// <summary>Describes the identity and OpenVR application type used to initialize an application.</summary>
-/// <param name="Key">The application's registered SteamVR key.</param>
-/// <param name="Type">The capabilities and startup behavior requested from OpenVR.</param>
+/// <summary>アプリケーションの初期化に使う識別情報と OpenVR のアプリケーション種別を表します。</summary>
+/// <param name="Key">SteamVR に登録されたアプリケーションキー。</param>
+/// <param name="Type">OpenVR に要求する機能と起動時の動作。</param>
 public record OVRAppInfo(AppKey Key, ApplicationType Type = ApplicationType.Overlay)
 {
-    /// <summary>Gets startup information passed to OpenVR. Currently always empty.</summary>
+    /// <summary>OpenVR に渡す起動情報を取得します。現在は常に空文字列です。</summary>
     public string StartupInfo => "";
 }
 
-/// <summary>Owns an initialized OpenVR application context.</summary>
-/// <remarks>Dispose the instance after all OpenVR objects have stopped using the process-wide context.</remarks>
+/// <summary>初期化済みの OpenVR アプリケーションコンテキストを所有します。</summary>
+/// <remarks>プロセス全体で共有されるコンテキストを、すべての OpenVR オブジェクトが使い終えてから破棄してください。</remarks>
 public class OVRApplication : IDisposable
 {
-    /// <summary>Gets the initialized OpenVR system interface.</summary>
+    /// <summary>初期化済みの OpenVR システムインターフェースを取得します。</summary>
     public CVRSystem OVRSystem { get; init; }
 
-    /// <summary>Gets the application information used for initialization.</summary>
+    /// <summary>初期化に使用したアプリケーション情報を取得します。</summary>
     public OVRAppInfo Info { get; init; }
 
     /// <summary>
-    /// Instantiate and initialize a new <see cref="OVRApplication"/>.
-    /// Internally, this initializes the process-wide OpenVR API using <paramref name="appInfo"/>.
+    /// <see cref="OVRApplication"/> の新しいインスタンスを作成し、初期化します。
+    /// <paramref name="appInfo"/> を使用して、プロセス全体で共有される OpenVR API を初期化します。
     /// </summary>
-    /// <param name="appInfo">The application identity and type used to initialize OpenVR.</param>
-    /// <exception cref="VRInitializeException">OpenVR initialization fails.</exception>
+    /// <param name="appInfo">OpenVR の初期化に使うアプリケーションの識別情報と種別。</param>
+    /// <exception cref="VRInitializeException">OpenVR の初期化に失敗した場合。</exception>
     public OVRApplication(OVRAppInfo appInfo)
     {
         Info = appInfo;
@@ -100,74 +100,74 @@ public class OVRApplication : IDisposable
         err.ThrowIfError();
     }
 
-    /// <summary>Gets or sets whether SteamVR launches this application automatically.</summary>
+    /// <summary>SteamVR がこのアプリケーションを自動起動するかどうかを取得または設定します。</summary>
     public bool AutoLaunch
     {
         get => OpenVR.Applications.GetApplicationAutoLaunch(Info.Key);
         set => OpenVR.Applications.SetApplicationAutoLaunch(Info.Key, value).ThrowIfError();
     }
 
-    /// <summary>Gets whether the application key is currently registered with SteamVR.</summary>
+    /// <summary>アプリケーションキーが現在 SteamVR に登録されているかどうかを取得します。</summary>
     public bool Installed => OpenVR.Applications.IsApplicationInstalled(Info.Key);
 
     /// <summary>
-    /// Registers this process with SteamVR under <see cref="Info"/>'s application key.
+    /// このプロセスを、<see cref="Info"/> のアプリケーションキーで SteamVR に登録します。
     /// </summary>
     /// <remarks>
-    /// <see cref="OpenVR.Init"/> only bootstraps the OpenVR API; it does not associate the
-    /// calling process with a manifest's <c>app_key</c>. Call this once during startup — SteamVR
-    /// needs the process/AppKey association for <see cref="AutoLaunch"/> and scene-transition
-    /// behavior to work correctly. Requires <see cref="Info"/>'s key to already be registered
-    /// with SteamVR (see <see cref="OVRApplications.AddManifest"/> and <see cref="Installed"/>);
-    /// otherwise this throws <see cref="Exceptions.VRApplicationException"/> with
-    /// <see cref="EVRApplicationError.UnknownApplication"/>.
+    /// <see cref="OpenVR.Init"/> は OpenVR API を初期化するだけで、呼び出し元のプロセスを
+    /// マニフェストの <c>app_key</c> に関連付けません。起動時に1回、このメソッドを呼び出してください。
+    /// <see cref="AutoLaunch"/> とシーン遷移が正しく動作するには、プロセスと AppKey の関連付けが必要です。
+    /// <see cref="Info"/> のキーは、事前に SteamVR へ登録しておく必要があります
+    /// (<see cref="OVRApplications.AddManifest"/> と <see cref="Installed"/> を参照)。
+    /// 登録されていない場合は、<see cref="EVRApplicationError.UnknownApplication"/> を持つ
+    /// <see cref="Exceptions.VRApplicationException"/> をスローします。
     /// </remarks>
-    /// <exception cref="Exceptions.VRApplicationException">The application key is not registered with SteamVR, or another OpenVR application error occurred.</exception>
+    /// <exception cref="Exceptions.VRApplicationException">アプリケーションキーが SteamVR に登録されていない場合、または OpenVR のほかのアプリケーションエラーが発生した場合。</exception>
     public void Identify() =>
         OpenVR
             .Applications.IdentifyApplication((uint)Environment.ProcessId, Info.Key)
             .ThrowIfError();
 
-    /// <summary>Shuts down the process-wide OpenVR context.</summary>
+    /// <summary>プロセス全体で共有される OpenVR コンテキストを終了します。</summary>
     public void Dispose()
     {
         OpenVR.Shutdown();
         GC.SuppressFinalize(this);
     }
 
-    /// <summary>Releases the OpenVR context if the application was not disposed explicitly.</summary>
+    /// <summary>明示的に破棄されなかった場合に、OpenVR コンテキストを解放します。</summary>
     ~OVRApplication() => Dispose();
 }
 
 /// <summary>
-/// Stateless utility operations that target SteamVR's application registry as a whole,
-/// rather than the calling process's own <see cref="OVRApplication"/> identity.
-/// Requires <see cref="OpenVR.Init"/> to have already been called (via <see cref="OVRApplication"/>).
+/// SteamVR のアプリケーション登録全体を対象とする、状態を持たない操作を提供します。
+/// 呼び出し元プロセス自身の <see cref="OVRApplication"/> の識別情報は対象にしません。
+/// 事前に(<see cref="OVRApplication"/> を通じて)<see cref="OpenVR.Init"/> を呼び出しておく必要があります。
 /// </summary>
 public static class OVRApplications
 {
-    /// <summary>Launches the application registered with the given <paramref name="appKey"/>.</summary>
-    /// <param name="appKey">The registered SteamVR application key.</param>
+    /// <summary>指定した <paramref name="appKey"/> で登録されているアプリケーションを起動します。</summary>
+    /// <param name="appKey">SteamVR に登録されたアプリケーションキー。</param>
     public static void Launch(string appKey) =>
         OpenVR.Applications.LaunchApplication(appKey).ThrowIfError();
 
-    /// <summary>Adds an application manifest to SteamVR.</summary>
-    /// <param name="path">The absolute path to the manifest file.</param>
-    /// <param name="temporal">Whether the registration lasts only for the current SteamVR session.</param>
+    /// <summary>アプリケーションマニフェストを SteamVR に追加します。</summary>
+    /// <param name="path">マニフェストファイルの絶対パス。</param>
+    /// <param name="temporal">登録を現在の SteamVR セッションの間だけ有効にする場合は <see langword="true"/>。</param>
     public static void AddManifest(string path, bool temporal = false)
     {
         OpenVR.Applications.AddApplicationManifest(path, temporal).ThrowIfError();
     }
 
-    /// <summary>Removes an application manifest from SteamVR.</summary>
-    /// <param name="path">The absolute path to the manifest file.</param>
+    /// <summary>アプリケーションマニフェストを SteamVR から削除します。</summary>
+    /// <param name="path">マニフェストファイルの絶対パス。</param>
     public static void RemoveApplicationManifest(string path)
     {
         OpenVR.Applications.RemoveApplicationManifest(path).ThrowIfError();
     }
 
-    /// <summary>Checks whether SteamVR can launch the registered application.</summary>
-    /// <param name="appKey">The registered SteamVR application key.</param>
+    /// <summary>登録されたアプリケーションを SteamVR が起動できるかどうかを確認します。</summary>
+    /// <param name="appKey">SteamVR に登録されたアプリケーションキー。</param>
     public static void PerformPreLaunchCheck(string appKey)
     {
         OpenVR.Applications.PerformApplicationPrelaunchCheck(appKey).ThrowIfError();

@@ -3,13 +3,13 @@ using FloatSoda.OVR.Exceptions.Resources;
 namespace FloatSoda.OVR.Exceptions;
 
 /// <summary>
-/// Thrown when OpenVR fails to initialize (<see cref="EVRInitError"/>). Subclasses categorize the failure
-/// by subsystem (<see cref="Driver"/>, <see cref="IPC"/>, <see cref="Compositor"/>, <see cref="VendorSpecific"/>).
+/// OpenVR の初期化が失敗した場合(<see cref="EVRInitError"/>)にスローされる例外です。派生クラスは、失敗を
+/// サブシステムごとに分類します(<see cref="Driver"/>、<see cref="IPC"/>、<see cref="Compositor"/>、<see cref="VendorSpecific"/>)。
 /// </summary>
 public class VRInitializeException(string message, EVRInitError errorCode)
     : OpenVRSystemException<EVRInitError>(message, errorCode)
 {
-    /// <summary>Throws a categorized <see cref="VRInitializeException"/> if <paramref name="error"/> indicates a failure.</summary>
+    /// <summary><paramref name="error"/> が失敗を示す場合に、分類に応じた <see cref="VRInitializeException"/> をスローします。</summary>
     public static void ThrowIfError(EVRInitError error)
     {
         if (error == EVRInitError.None)
@@ -802,19 +802,19 @@ public class VRInitializeException(string message, EVRInitError errorCode)
         };
     }
 
-    /// <summary>Initialization failure originating from a device driver.</summary>
+    /// <summary>デバイスドライバーに起因する初期化の失敗を表します。</summary>
     public sealed class Driver(string message, EVRInitError errorCode)
         : VRInitializeException(message, errorCode);
 
-    /// <summary>Initialization failure in inter-process communication with the OpenVR runtime.</summary>
+    /// <summary>OpenVR ランタイムとのプロセス間通信で発生した初期化の失敗を表します。</summary>
     public sealed class IPC(string message, EVRInitError errorCode)
         : VRInitializeException(message, errorCode);
 
-    /// <summary>Initialization failure originating from the compositor.</summary>
+    /// <summary>コンポジターに起因する初期化の失敗を表します。</summary>
     public sealed class Compositor(string message, EVRInitError errorCode)
         : VRInitializeException(message, errorCode);
 
-    /// <summary>Initialization failure specific to a hardware vendor.</summary>
+    /// <summary>ハードウェアベンダー固有の初期化の失敗を表します。</summary>
     public sealed class VendorSpecific(string message, EVRInitError errorCode)
         : VRInitializeException(message, errorCode);
 }

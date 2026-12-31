@@ -9,7 +9,7 @@ namespace FloatSoda.OVR.Overlay;
 /// 交差を毎フレーム手動で計算しポインターイベントを生成します。
 /// SteamVR の入力横取りが発生しないため、VRChat の AFK 判定を回避できます。
 /// </summary>
-/// <param name="intersection">The overlay intersection service used for ray casting.</param>
+/// <param name="intersection">レイとオーバーレイの交差判定に使うオブジェクト。</param>
 public sealed class ControllerPointerSystem(OverlayIntersection intersection)
 {
     private static readonly uint ControllerStateSize = (uint)Marshal.SizeOf<VRControllerState_t>();
@@ -21,9 +21,9 @@ public sealed class ControllerPointerSystem(OverlayIntersection intersection)
     /// ヒットした場合は UV 座標とフェーズを持つ <see cref="PointerData"/> を返します。
     /// ヒットしない場合は <see langword="null"/> を返します。
     /// </summary>
-    /// <param name="device">The logical controller to poll.</param>
-    /// <param name="trackingOrigin">The tracking universe used for the pose and intersection ray.</param>
-    /// <returns>Pointer data for a hit, or <see langword="null"/> when the device is unavailable or the ray misses.</returns>
+    /// <param name="device">ポーリングするコントローラーの論理的な役割。</param>
+    /// <param name="trackingOrigin">ポーズの取得と交差判定のレイで基準にするトラッキング空間。</param>
+    /// <returns>ヒットした場合はポインターのデータ。デバイスを利用できない場合、またはレイがヒットしない場合は <see langword="null"/>。</returns>
     public PointerData? Poll(
         TrackedDevice device,
         ETrackingUniverseOrigin trackingOrigin = ETrackingUniverseOrigin.TrackingUniverseStanding
