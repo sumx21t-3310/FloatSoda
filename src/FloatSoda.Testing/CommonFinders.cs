@@ -75,17 +75,41 @@ public sealed class CommonFinders
     }
 
     /// <summary>文字列が一致するテキストを探します。</summary>
-    /// <param name="text">探す文字列。<see cref="Widgets.Text.Data"/>と完全に一致するものだけを探します。<see langword="null"/>は指定できません。</param>
+    /// <param name="text">探す文字列。表示する文字列と完全に一致するものだけを探します。<see langword="null"/>は指定できません。</param>
     /// <param name="skipOffstage">画面に出ていない子を対象から外すか。既定値は<see langword="true"/>です。</param>
-    /// <returns><see cref="Widgets.Text"/>のElementを探すFinder。作った時点では探しません。</returns>
+    /// <param name="findRichText">
+    /// <see cref="RichText"/>を探すか。既定値は<see langword="false"/>です。
+    /// <see langword="false"/>のときは<see cref="Widgets.Text"/>だけを、<see langword="true"/>のときは<see cref="RichText"/>だけを対象にします。
+    /// </param>
+    /// <returns>
+    /// 条件に合うElementを探すFinder。作った時点では探しません。
+    /// 一致するElementのWidgetは、<paramref name="findRichText"/>が<see langword="false"/>なら<see cref="Widgets.Text"/>、
+    /// <see langword="true"/>なら<see cref="RichText"/>です。
+    /// </returns>
     /// <exception cref="ArgumentNullException"><paramref name="text"/>が<see langword="null"/>のとき。</exception>
-    /// <remarks>一致するのは<see cref="Widgets.Text"/>だけです。<see cref="RichText"/>は対象にしません。</remarks>
-    public Finder Text(string text, bool skipOffstage = true)
+    /// <remarks>
+    /// <see cref="Widgets.Text"/>は子として<see cref="RichText"/>を1つ構築します。
+    /// そのため、<paramref name="findRichText"/>が<see langword="true"/>のときは、単独の<see cref="RichText"/>に加えて、
+    /// <see cref="Widgets.Text"/>が表示する文字列も、内側の<see cref="RichText"/>として1件だけ見つかります。
+    /// </remarks>
+    public Finder Text(string text, bool skipOffstage = true, bool findRichText = false)
     {
-        // 挙動: Textウィジェットのうち、表示する文字列がtextと完全一致するElementに一致する。部分一致はしない。
+        // 挙動: 表示する文字列がtextと完全一致するElementに一致する。部分一致はしない。
+        // findRichTextが偽ならTextだけ、真ならRichTextだけを見る。TextはRichTextを構築するので、
+        // 真のときに両方を見ると二重に一致する(Flutterの_MatchTextFinderと同じ分け方)。
         // textがnullならArgumentNullExceptionを投げる。
-        // 【未決】RichText相当のウィジェットが増えたとき、どこまで一致させるか。
         ArgumentNullException.ThrowIfNull(text);
+
+        if (findRichText)
+        {
+            return Match(
+                skipOffstage,
+                element =>
+                    element.Widget is RichText { Text.Text: var plainText } && plainText == text,
+                $"文字列が \"{text}\" のRichText"
+            );
+        }
+
         return Match(
             skipOffstage,
             element => element.Widget is Widgets.Text { Data: var data } && data == text,

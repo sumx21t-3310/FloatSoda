@@ -1,4 +1,5 @@
 using FloatSoda.Elements;
+using FloatSoda.RenderObjects;
 using FloatSoda.Widgets;
 using FloatSoda.Widgets.Layout;
 
@@ -57,6 +58,74 @@ public class FindersTest
         using var tester = new WidgetTester();
 
         Assert.Throws<ArgumentNullException>(() => tester.Find.Text(null!));
+    }
+
+    // finders_test.dart: group('findRichText') 'finds RichText widgets when enabled'
+    [Fact]
+    public async Task Text_findRichTextがtrueでRichTextのとき_RichTextが1件見つかること()
+    {
+        using var tester = new WidgetTester();
+
+        await tester.PumpWidget(new RichText { Text = new TextSpan("test") });
+
+        Finder finder = tester.Find.Text("test", findRichText: true);
+        Assert.Equal("test", tester.Widget<RichText>(finder).Text.Text);
+    }
+
+    // finders_test.dart: group('findRichText') 'finds Text widgets once when enabled'
+    [Fact]
+    public async Task Text_findRichTextがtrueでTextのとき_内側のRichTextだけが1件見つかること()
+    {
+        using var tester = new WidgetTester();
+
+        await tester.PumpWidget(new Text("test2"));
+
+        // Text は RichText を構築するので、両方に一致すると2件になる。
+        Element element = Assert.Single(tester.Find.Text("test2", findRichText: true).Evaluate());
+        Assert.IsType<RichText>(element.Widget);
+    }
+
+    // finders_test.dart: group('findRichText') 'does not find RichText widgets when disabled'
+    [Fact]
+    public async Task Text_findRichTextがfalseでRichTextのとき_一致しないこと()
+    {
+        using var tester = new WidgetTester();
+
+        await tester.PumpWidget(new RichText { Text = new TextSpan("test") });
+
+        Assert.Empty(tester.Find.Text("test").Evaluate());
+        Assert.Empty(tester.Find.Text("test", findRichText: false).Evaluate());
+    }
+
+    [Fact]
+    public async Task Text_TextとRichTextが並ぶとき_findRichTextがtrueなら両方の文字列が1件ずつ見つかること()
+    {
+        using var tester = new WidgetTester();
+
+        await tester.PumpWidget(
+            new Flex { Children = [new Text("test"), new RichText { Text = new TextSpan("test") }] }
+        );
+
+        Assert.Single(tester.Find.Text("test").Evaluate());
+        Assert.Equal(2, tester.Find.Text("test", findRichText: true).Evaluate().Count());
+    }
+
+    [Fact]
+    public async Task Text_findRichTextがtrueで文字列が部分一致のとき_一致しないこと()
+    {
+        using var tester = new WidgetTester();
+
+        await tester.PumpWidget(new RichText { Text = new TextSpan("test") });
+
+        Assert.Empty(tester.Find.Text("tes", findRichText: true).Evaluate());
+    }
+
+    [Fact]
+    public void Text_findRichTextがtrueでnullを渡したとき_ArgumentNullExceptionを投げること()
+    {
+        using var tester = new WidgetTester();
+
+        Assert.Throws<ArgumentNullException>(() => tester.Find.Text(null!, findRichText: true));
     }
 
     [Fact]
@@ -236,6 +305,33 @@ public class FindersTest
 
         Assert.Empty(tester.Find.Text("Target").Evaluate());
         Assert.Single(tester.Find.Text("Target", skipOffstage: false).Evaluate());
+    }
+
+    [Fact]
+    public async Task Text_findRichTextがtrueでOffstageの子のとき_既定では見つからずskipOffstage_falseで見つかること()
+    {
+        using var tester = new WidgetTester();
+        await tester.PumpWidget(
+            new Offstage
+            {
+                IsOffstage = true,
+                Child = new RichText { Text = new TextSpan("Target") },
+            }
+        );
+
+        Assert.Empty(tester.Find.Text("Target", findRichText: true).Evaluate());
+        Assert.Single(
+            tester.Find.Text("Target", skipOffstage: false, findRichText: true).Evaluate()
+        );
+    }
+
+    [Fact]
+    public async Task Text_第2引数を位置で渡したとき_ほかの入口と同じくskipOffstageとして扱うこと()
+    {
+        using var tester = new WidgetTester();
+        await tester.PumpWidget(new Offstage { IsOffstage = true, Child = new Text("Target") });
+
+        Assert.IsType<Text>(Assert.Single(tester.Find.Text("Target", false).Evaluate()).Widget);
     }
 
     [Fact]
