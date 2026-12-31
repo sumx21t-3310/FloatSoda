@@ -1,3 +1,4 @@
+using FloatSoda.Exceptions.Resources;
 using SkiaSharp;
 
 namespace FloatSoda.Geometrics;
@@ -103,7 +104,7 @@ internal static class BoxFitExtensions
             _ => throw new ArgumentOutOfRangeException(
                 nameof(fit),
                 fit,
-                "定義済みのBoxFitを指定してください。"
+                ExceptionMessages.BoxFit_Undefined
             ),
         };
     }
@@ -119,7 +120,7 @@ internal static class BoxFitExtensions
             throw new ArgumentOutOfRangeException(
                 parameterName,
                 value,
-                "定義済みのBoxFitを指定してください。"
+                ExceptionMessages.BoxFit_Undefined
             );
         }
     }

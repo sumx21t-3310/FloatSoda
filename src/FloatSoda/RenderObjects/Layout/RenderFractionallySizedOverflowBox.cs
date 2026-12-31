@@ -1,4 +1,5 @@
 using FloatSoda.Core;
+using FloatSoda.Exceptions.Resources;
 using FloatSoda.Geometrics;
 using FloatSoda.Geometry;
 using FloatSoda.Gesture;
@@ -160,23 +161,25 @@ public sealed class RenderFractionallySizedOverflowBox : RenderBox, IHasSingleCh
     {
         var width = WidthFactor is null
             ? (Min: constraints.MinWidth, Max: constraints.MaxWidth)
-            : GetFractionalAxis(constraints.MaxWidth, WidthFactor.Value, "幅");
+            : GetFractionalAxis(constraints.MaxWidth, WidthFactor.Value, Axis.Horizontal);
         var height = HeightFactor is null
             ? (Min: constraints.MinHeight, Max: constraints.MaxHeight)
-            : GetFractionalAxis(constraints.MaxHeight, HeightFactor.Value, "高さ");
+            : GetFractionalAxis(constraints.MaxHeight, HeightFactor.Value, Axis.Vertical);
         return new BoxConstraints(width.Min, width.Max, height.Min, height.Max);
     }
 
     private static (double Min, double Max) GetFractionalAxis(
         double maximum,
         double factor,
-        string axisName
+        Axis axis
     )
     {
         if (!double.IsFinite(maximum))
         {
             throw new InvalidOperationException(
-                $"FractionallySizedBoxで{axisName}のfactorを使用するには、親の最大{axisName}が有限である必要があります。"
+                axis == Axis.Horizontal
+                    ? ExceptionMessages.FractionallySizedBox_UnboundedWidth
+                    : ExceptionMessages.FractionallySizedBox_UnboundedHeight
             );
         }
 
@@ -184,7 +187,9 @@ public sealed class RenderFractionallySizedOverflowBox : RenderBox, IHasSingleCh
         if (!double.IsFinite(extent))
         {
             throw new InvalidOperationException(
-                $"FractionallySizedBoxで計算した{axisName}が有限値の範囲を超えました。"
+                axis == Axis.Horizontal
+                    ? ExceptionMessages.FractionallySizedBox_WidthOverflow
+                    : ExceptionMessages.FractionallySizedBox_HeightOverflow
             );
         }
 
@@ -220,7 +225,7 @@ public sealed class RenderFractionallySizedOverflowBox : RenderBox, IHasSingleCh
     private RenderBox GetRenderBoxChild() =>
         Child as RenderBox
         ?? throw new NotSupportedException(
-            $"{GetType().Name}のintrinsic測定にはRenderBoxの子が必要です。"
+            ExceptionMessages.RenderBox_IntrinsicRequiresRenderBoxChild(GetType().Name)
         );
 
     private void AlignChild() =>
@@ -233,7 +238,7 @@ public sealed class RenderFractionallySizedOverflowBox : RenderBox, IHasSingleCh
             throw new ArgumentOutOfRangeException(
                 parameterName,
                 value,
-                "factorには0以上の有限値を指定してください。"
+                ExceptionMessages.FractionallySizedBox_InvalidFactor
             );
         }
     }

@@ -1,4 +1,5 @@
-﻿using FloatSoda.Geometrics;
+﻿using FloatSoda.Exceptions.Resources;
+using FloatSoda.Geometrics;
 using FloatSoda.Geometry;
 using SkiaSharp;
 
@@ -126,7 +127,7 @@ public class RenderImage : RenderBox
             throw new ArgumentOutOfRangeException(
                 parameterName,
                 value,
-                "配置値には有限値を指定してください。"
+                ExceptionMessages.Alignment_NotFinite
             );
         }
     }

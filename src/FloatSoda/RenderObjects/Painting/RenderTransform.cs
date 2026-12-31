@@ -1,4 +1,5 @@
 using System.Numerics;
+using FloatSoda.Exceptions.Resources;
 using FloatSoda.Geometrics;
 using FloatSoda.Geometry;
 using FloatSoda.Gesture;
@@ -158,7 +159,7 @@ public class RenderTransform : RenderProxyBox
             throw new ArgumentOutOfRangeException(
                 nameof(matrix),
                 matrix,
-                "変換行列の各成分には有限値を指定してください。"
+                ExceptionMessages.Transform_MatrixNotFinite
             );
         }
     }
@@ -170,7 +171,7 @@ public class RenderTransform : RenderProxyBox
             throw new ArgumentOutOfRangeException(
                 nameof(offset),
                 offset,
-                "変換原点には有限値を指定してください。"
+                ExceptionMessages.Transform_OriginNotFinite
             );
         }
     }
@@ -182,7 +183,7 @@ public class RenderTransform : RenderProxyBox
             throw new ArgumentOutOfRangeException(
                 nameof(alignment),
                 alignment,
-                "配置値には有限値を指定してください。"
+                ExceptionMessages.Alignment_NotFinite
             );
         }
     }

@@ -1,4 +1,5 @@
-﻿using SkiaSharp;
+﻿using FloatSoda.Exceptions.Resources;
+using SkiaSharp;
 
 namespace FloatSoda.Core.Providers;
 
@@ -64,7 +65,9 @@ public record FileImageProvider(string Path) : ImageProvider
         // nullのまま返すとRenderImageのレイアウト/描画までnullが流れてNullReferenceExceptionになるため、
         // ここで原因の分かる例外へ変換する。
         return SKImage.FromEncodedData(data)
-            ?? throw new InvalidOperationException($"画像として読み込めませんでした: {Path}");
+            ?? throw new InvalidOperationException(
+                ExceptionMessages.ImageProvider_DecodeFailed(Path)
+            );
     }
 }
 

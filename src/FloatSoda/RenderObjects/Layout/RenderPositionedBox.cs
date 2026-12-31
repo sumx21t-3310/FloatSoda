@@ -1,4 +1,5 @@
 ﻿using FloatSoda.Core;
+using FloatSoda.Exceptions.Resources;
 using FloatSoda.Geometrics;
 using FloatSoda.Geometry;
 using FloatSoda.Gesture;
@@ -174,7 +175,7 @@ public class RenderPositionedBox : RenderBox, IHasSingleChildRenderObject
     private RenderBox GetRenderBoxChild() =>
         Child as RenderBox
         ?? throw new NotSupportedException(
-            $"{GetType().Name}のintrinsic測定にはRenderBoxの子が必要です。"
+            ExceptionMessages.RenderBox_IntrinsicRequiresRenderBoxChild(GetType().Name)
         );
 
     /// <summary>寸法係数が0以上であることを検証します。</summary>
@@ -189,7 +190,7 @@ public class RenderPositionedBox : RenderBox, IHasSingleChildRenderObject
             throw new ArgumentOutOfRangeException(
                 parameterName,
                 value,
-                "factorには0以上の値を指定してください。"
+                ExceptionMessages.Align_InvalidFactor
             );
         }
     }

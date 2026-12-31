@@ -3,6 +3,7 @@ using FloatSoda.Elements;
 using FloatSoda.Engine;
 using FloatSoda.Engine.Abstractions;
 using FloatSoda.Engine.Abstractions.Input;
+using FloatSoda.Exceptions.Resources;
 using FloatSoda.Geometry;
 using FloatSoda.Gesture;
 using FloatSoda.OVR.Overlay;
@@ -178,7 +179,7 @@ public class WidgetBinding : IFrameScheduler, IHitTestTarget, IGestureBinding
             Container =
                 Pipeline?.RenderView
                 ?? throw new InvalidOperationException(
-                    "EnsureInitialized が呼ばれる前に AttachRootWidget が呼ばれました。"
+                    ExceptionMessages.WidgetBinding_NotInitialized
                 ),
         }.AttachToRenderTree(
             BuildOwner,

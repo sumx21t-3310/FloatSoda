@@ -1,4 +1,5 @@
 ﻿using FloatSoda.Elements;
+using FloatSoda.Exceptions.Resources;
 using Microsoft.Extensions.DependencyInjection;
 
 namespace FloatSoda.Widgets;
@@ -25,7 +26,7 @@ public record ServiceProvider : InheritedWidget
     public static IServiceProvider Of(IBuildContext context)
     {
         return context.DependOnInheritedWidgetOfExactType<ServiceProvider>()?.Services
-            ?? throw new InvalidOperationException("ServiceScopeが祖先に見つかりません。");
+            ?? throw new InvalidOperationException(ExceptionMessages.ServiceScope_NotFound);
     }
 
     /// <summary>

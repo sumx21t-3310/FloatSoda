@@ -1,4 +1,5 @@
 ﻿using FloatSoda.Core.Providers;
+using FloatSoda.Exceptions.Resources;
 
 namespace FloatSoda.Core;
 
@@ -20,7 +21,7 @@ public sealed record IconData
             throw new ArgumentOutOfRangeException(
                 nameof(codePoint),
                 codePoint,
-                "有効なUnicodeコードポイントを指定してください。"
+                ExceptionMessages.IconData_InvalidCodePoint
             );
         }
 

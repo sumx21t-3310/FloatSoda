@@ -1,3 +1,4 @@
+using FloatSoda.Exceptions.Resources;
 using FloatSoda.RenderObjects.Painting;
 
 namespace FloatSoda.Widgets.Paint;
@@ -27,7 +28,7 @@ public record Opacity : SingleChildRenderObjectWidget<RenderOpacity>
                 throw new ArgumentOutOfRangeException(
                     nameof(value),
                     value,
-                    "不透明度には0から1までの有限値を指定してください。"
+                    ExceptionMessages.Opacity_OutOfRange
                 );
             }
 

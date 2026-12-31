@@ -1,4 +1,5 @@
 using FloatSoda.Core;
+using FloatSoda.Exceptions.Resources;
 using FloatSoda.Geometrics;
 using FloatSoda.Geometry;
 using FloatSoda.Gesture;
@@ -93,7 +94,7 @@ public sealed class RenderConstrainedOverflowBox : RenderBox, IHasSingleChildRen
                 throw new ArgumentOutOfRangeException(
                     nameof(value),
                     value,
-                    "定義済みのOverflowBoxFitを指定してください。"
+                    ExceptionMessages.OverflowBoxFit_Undefined
                 );
             }
 
@@ -229,7 +230,7 @@ public sealed class RenderConstrainedOverflowBox : RenderBox, IHasSingleChildRen
         if (!double.IsFinite(constraints.MaxWidth) || !double.IsFinite(constraints.MaxHeight))
         {
             throw new InvalidOperationException(
-                "OverflowBoxでFit.Maxを使用するには、親の最大幅と最大高さが有限である必要があります。"
+                ExceptionMessages.OverflowBox_MaxFitRequiresFiniteConstraints
             );
         }
 
@@ -239,7 +240,7 @@ public sealed class RenderConstrainedOverflowBox : RenderBox, IHasSingleChildRen
     private RenderBox GetRenderBoxChild() =>
         Child as RenderBox
         ?? throw new NotSupportedException(
-            $"{GetType().Name}のdry layoutにはRenderBoxの子が必要です。"
+            ExceptionMessages.RenderBox_DryLayoutRequiresRenderBoxChild(GetType().Name)
         );
 
     private void AlignChild() =>

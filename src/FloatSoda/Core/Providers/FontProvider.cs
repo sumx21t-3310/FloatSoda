@@ -1,4 +1,6 @@
-﻿namespace FloatSoda.Core.Providers;
+﻿using FloatSoda.Exceptions.Resources;
+
+namespace FloatSoda.Core.Providers;
 
 /// <summary>テキスト描画に使用するフォントファミリを読み込む方法を表します。</summary>
 /// <remarks>
@@ -29,7 +31,7 @@ public sealed record SystemFontProvider : FontProvider
         if (string.IsNullOrWhiteSpace(familyName))
         {
             throw new ArgumentException(
-                "フォントファミリ名を指定してください。",
+                ExceptionMessages.FontProvider_EmptyFamilyName,
                 nameof(familyName)
             );
         }
@@ -53,7 +55,7 @@ public sealed record FileFontProvider : FontProvider
     {
         if (string.IsNullOrWhiteSpace(path))
         {
-            throw new ArgumentException("フォントファイルのパスを指定してください。", nameof(path));
+            throw new ArgumentException(ExceptionMessages.FontProvider_EmptyPath, nameof(path));
         }
 
         Path = path;
@@ -105,7 +107,7 @@ public sealed class FontResource : IDisposable
     {
         if (data.IsEmpty)
         {
-            throw new ArgumentException("フォントデータを指定してください。", nameof(data));
+            throw new ArgumentException(ExceptionMessages.FontResource_EmptyData, nameof(data));
         }
 
         ArgumentOutOfRangeException.ThrowIfNegative(collectionIndex);
@@ -114,7 +116,7 @@ public sealed class FontResource : IDisposable
         var typeface =
             SkiaSharp.SKTypeface.FromData(skData, collectionIndex)
             ?? throw new ArgumentException(
-                "有効なフォントデータを指定してください。",
+                ExceptionMessages.FontResource_InvalidData,
                 nameof(data)
             );
 
@@ -149,7 +151,7 @@ public sealed class FontResource : IDisposable
                             : SkiaSharp.SKFontStyleSlant.Upright
                     )
                     ?? throw new InvalidOperationException(
-                        $"フォントファミリを解決できませんでした: {_systemFamilyName}"
+                        ExceptionMessages.FontResource_FamilyNotResolved(_systemFamilyName)
                     )
             );
         }

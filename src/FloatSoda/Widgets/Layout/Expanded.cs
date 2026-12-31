@@ -1,3 +1,4 @@
+using FloatSoda.Exceptions.Resources;
 using FloatSoda.RenderObjects.Layout;
 
 namespace FloatSoda.Widgets.Layout;
@@ -19,7 +20,7 @@ public sealed record Expanded : ParentDataWidget<FlexParentData>
                 throw new ArgumentOutOfRangeException(
                     nameof(Flex),
                     value,
-                    "Flex には 1 以上の整数を指定してください。"
+                    ExceptionMessages.Flex_NonPositiveFlex
                 );
             }
 

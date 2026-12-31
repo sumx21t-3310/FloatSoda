@@ -1,4 +1,5 @@
 using FloatSoda.Elements;
+using FloatSoda.Exceptions.Resources;
 using FloatSoda.Geometrics;
 using FloatSoda.RenderObjects.Layout;
 
@@ -48,7 +49,7 @@ public sealed record IndexedStack : MultiChildRenderObjectWidget<RenderIndexedSt
             throw new ArgumentOutOfRangeException(
                 nameof(Index),
                 Index,
-                "IndexにはChildren内の位置またはnullを指定してください。"
+                ExceptionMessages.IndexedStack_IndexOutOfRange
             );
         }
     }

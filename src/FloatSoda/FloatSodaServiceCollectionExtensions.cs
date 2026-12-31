@@ -1,5 +1,6 @@
 using FloatSoda.Engine;
 using FloatSoda.Engine.Abstractions.Scheduling;
+using FloatSoda.Exceptions.Resources;
 using FloatSoda.OVR;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.DependencyInjection.Extensions;
@@ -33,7 +34,7 @@ public static class FloatSodaServiceCollectionExtensions
             throw new ArgumentOutOfRangeException(
                 nameof(options),
                 options.TargetFrameRate,
-                "TargetFrameRateは1以上である必要があります。"
+                ExceptionMessages.FloatSodaOptions_InvalidTargetFrameRate
             );
         }
 

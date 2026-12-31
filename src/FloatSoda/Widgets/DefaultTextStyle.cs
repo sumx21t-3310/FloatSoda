@@ -1,4 +1,5 @@
 using FloatSoda.Elements;
+using FloatSoda.Exceptions.Resources;
 using FloatSoda.Painting;
 
 namespace FloatSoda.Widgets;
@@ -54,9 +55,6 @@ public sealed record DefaultTextStyle : InheritedWidget
     private sealed record NullWidget : StatelessWidget
     {
         public override Widget Build(IBuildContext context) =>
-            throw new InvalidOperationException(
-                "DefaultTextStyle.Of(context)が返すフォールバックはウィジェットツリーへ組み込めません。"
-                    + "ツリーへ配置するDefaultTextStyleは、StyleとChildを指定して生成してください。"
-            );
+            throw new InvalidOperationException(ExceptionMessages.DefaultTextStyle_FallbackInTree);
     }
 }

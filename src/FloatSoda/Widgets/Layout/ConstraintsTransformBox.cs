@@ -1,4 +1,5 @@
 using FloatSoda.Elements;
+using FloatSoda.Exceptions.Resources;
 using FloatSoda.Geometrics;
 using FloatSoda.Rendering.Layers;
 using FloatSoda.RenderObjects.Layout;
@@ -35,7 +36,7 @@ public record ConstraintsTransformBox : SingleChildRenderObjectWidget<RenderCons
                 throw new ArgumentOutOfRangeException(
                     nameof(value),
                     value,
-                    "配置値には有限値を指定してください。"
+                    ExceptionMessages.Alignment_NotFinite
                 );
             }
 
@@ -55,7 +56,7 @@ public record ConstraintsTransformBox : SingleChildRenderObjectWidget<RenderCons
                 throw new ArgumentOutOfRangeException(
                     nameof(value),
                     value,
-                    "定義済みのクリップ方法を指定してください。"
+                    ExceptionMessages.ClipBehavior_Undefined
                 );
             }
 
@@ -158,7 +159,7 @@ public sealed record UnconstrainedBox : StatelessWidget
                 throw new ArgumentOutOfRangeException(
                     nameof(value),
                     value,
-                    "定義済みの軸を指定してください。"
+                    ExceptionMessages.Axis_Undefined
                 );
             }
 
@@ -178,7 +179,7 @@ public sealed record UnconstrainedBox : StatelessWidget
                 throw new ArgumentOutOfRangeException(
                     nameof(value),
                     value,
-                    "配置値には有限値を指定してください。"
+                    ExceptionMessages.Alignment_NotFinite
                 );
             }
 
@@ -198,7 +199,7 @@ public sealed record UnconstrainedBox : StatelessWidget
                 throw new ArgumentOutOfRangeException(
                     nameof(value),
                     value,
-                    "定義済みのクリップ方法を指定してください。"
+                    ExceptionMessages.ClipBehavior_Undefined
                 );
             }
 

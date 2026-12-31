@@ -2,6 +2,7 @@
 using FloatSoda.Core;
 using FloatSoda.Engine;
 using FloatSoda.Engine.Abstractions.Scheduling;
+using FloatSoda.Exceptions.Resources;
 using FloatSoda.OVR;
 using FloatSoda.OVR.Exceptions;
 using FloatSoda.OVR.Input;
@@ -122,7 +123,7 @@ public class FloatSodaApp : IDisposable
                     visible: true
                 ),
             _ => throw new NotSupportedException(
-                $"{window.GetType().Name} は未対応のウィンドウ種別です。"
+                ExceptionMessages.FloatSodaApp_UnsupportedWindow(window.GetType().Name)
             ),
         };
 

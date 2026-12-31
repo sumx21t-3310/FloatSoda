@@ -1,5 +1,6 @@
 using FloatSoda.Elements;
 using FloatSoda.Engine.Abstractions.Input;
+using FloatSoda.Exceptions.Resources;
 using FloatSoda.Geometry;
 using FloatSoda.Gesture;
 using FloatSoda.Gesture.Recognizers;
@@ -117,7 +118,7 @@ internal class RawGestureDetectorState : State<RawGestureDetector>
         var binding =
             Context.Owner?.GestureBinding
             ?? throw new InvalidOperationException(
-                "GestureBinding が未設定です（BuildOwner に紐づいていません）。"
+                ExceptionMessages.GestureDetector_MissingGestureBinding
             );
 
         var old = _recognizers;

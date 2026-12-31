@@ -1,3 +1,4 @@
+using FloatSoda.Exceptions.Resources;
 using FloatSoda.Geometrics;
 using FloatSoda.Geometry;
 using SkiaSharp;
@@ -56,7 +57,7 @@ public readonly record struct BorderSide
                 throw new ArgumentOutOfRangeException(
                     nameof(value),
                     value,
-                    "ボーダーの太さには0以上の有限値を指定してください。"
+                    ExceptionMessages.BorderSide_InvalidWidth
                 );
             }
 
@@ -283,7 +284,7 @@ public sealed record BoxDecoration
             throw new ArgumentOutOfRangeException(
                 nameof(radius),
                 radius,
-                "角丸半径には0以上の有限値を指定してください。"
+                ExceptionMessages.BorderRadius_InvalidRadius
             );
         }
     }

@@ -35,7 +35,7 @@ graph LR
 
 ## 3. 例外メッセージ (実装済み)
 
-`FloatSoda.OVR` の例外メッセージは resx でローカライズされています。
+`FloatSoda` 本体と `FloatSoda.OVR` の例外メッセージは resx でローカライズされています。どちらも、それぞれのプロジェクトの `Exceptions/Resources/` に次の3ファイルを置いています。次の表は `FloatSoda.OVR` の例です。本体では、英語サテライトが `en/FloatSoda.resources.dll` として出力されます。
 
 | ファイル | 役割 |
 |---|---|
@@ -43,7 +43,14 @@ graph LR
 | `src/FloatSoda.OVR/Exceptions/Resources/ExceptionMessages.en.resx` | 英語サテライト。`en/FloatSoda.OVR.resources.dll` として出力される |
 | `src/FloatSoda.OVR/Exceptions/Resources/ExceptionMessages.cs` | 強い型付けアクセサ。`ResourceManager.GetString(key, CurrentUICulture)` で解決し、見つからなければキー文字列そのものを返す |
 
-キーの命名規則は `{例外クラス名}_{OpenVRエラー列挙子}` です(例: `VRApplicationException_NoManifest`)。OpenVR のエラー列挙値と1対1で対応させています。
+キーの命名規則は、アセンブリごとに次のとおりです。
+
+| アセンブリ | 命名規則 | 例 |
+|---|---|---|
+| `FloatSoda.OVR` | `{例外クラス名}_{OpenVRエラー列挙子}`。OpenVR のエラー列挙値と1対1で対応させる | `VRApplicationException_NoManifest` |
+| `FloatSoda` | `{対象}_{理由}`。対象は、メッセージが説明する型か概念の名前。同じ意味のメッセージは1つのキーを共有する | `Opacity_OutOfRange` |
+
+値を埋め込むメッセージは、resx に `{0}` 形式のプレースホルダーを書き、アクセサを引数付きのメソッドにします(例: `ExceptionMessages.Color_InvalidFormat(webColor)`)。「幅」「高さ」のように翻訳が必要な語は、プレースホルダーで差し込まず、語ごとにキーを分けます。
 
 ```xml
 <!-- ExceptionMessages.resx (ニュートラル = 日本語) -->
@@ -61,8 +68,8 @@ graph LR
 
 1. `ExceptionMessages.resx` に日本語で `<data>` エントリを追加する
 2. `ExceptionMessages.en.resx` に**同じキー**で英語エントリを追加する(両ファイルのキー集合は常に一致させる)
-3. `ExceptionMessages.cs` に対応する静的プロパティを追加する
-4. 例外クラス側からそのプロパティを参照する
+3. `ExceptionMessages.cs` に対応する静的プロパティ(値を埋め込む場合は静的メソッド)を追加する
+4. 例外を投げる側からそのプロパティまたはメソッドを参照する
 
 ### メッセージの文体
 
@@ -84,7 +91,7 @@ resx と異なり、XML ドキュメントコメントはビルド時に `FloatS
 
 ## 5. 新しいアセンブリでローカライズが必要になったら
 
-現在ローカライズ済みリソースを持つのは `FloatSoda.OVR` のみです。他のアセンブリ(`FloatSoda` 本体や `FloatSoda.UI.*`)でユーザーに表示する文字列が必要になった場合も、同じ手順を踏襲してください。
+現在ローカライズ済みリソースを持つのは `FloatSoda` 本体と `FloatSoda.OVR` です。他のアセンブリ(`FloatSoda.UI.*` など)でユーザーに表示する文字列が必要になった場合も、同じ手順を踏襲してください。
 
 - `Exceptions/Resources/`(またはリソースの種類に応じたフォルダ)に `{用途}Messages.resx`(日本語)+ `{用途}Messages.en.resx`(英語)を置く
 - 強い型付けアクセサクラスを手書きし、`GetString(key, CurrentUICulture) ?? key` のフォールバックを付ける

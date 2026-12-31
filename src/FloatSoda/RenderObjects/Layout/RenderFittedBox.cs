@@ -1,4 +1,5 @@
 using System.Numerics;
+using FloatSoda.Exceptions.Resources;
 using FloatSoda.Geometrics;
 using FloatSoda.Geometry;
 using FloatSoda.Gesture;
@@ -271,7 +272,7 @@ public sealed class RenderFittedBox : RenderProxyBox
             throw new ArgumentOutOfRangeException(
                 parameterName,
                 value,
-                "配置値には有限値を指定してください。"
+                ExceptionMessages.Alignment_NotFinite
             );
         }
     }
@@ -283,7 +284,7 @@ public sealed class RenderFittedBox : RenderProxyBox
             throw new ArgumentOutOfRangeException(
                 parameterName,
                 value,
-                "定義済みのクリップ方法を指定してください。"
+                ExceptionMessages.ClipBehavior_Undefined
             );
         }
     }

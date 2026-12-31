@@ -1,3 +1,4 @@
+using FloatSoda.Exceptions.Resources;
 using FloatSoda.Geometrics;
 using FloatSoda.RenderObjects.Layout;
 
@@ -118,7 +119,7 @@ public sealed record Wrap : MultiChildRenderObjectWidget<RenderWrap>
             throw new ArgumentOutOfRangeException(
                 parameterName,
                 value,
-                "間隔には0以上の有限値を指定してください。"
+                ExceptionMessages.Wrap_InvalidSpacing
             );
         }
     }
@@ -131,7 +132,7 @@ public sealed record Wrap : MultiChildRenderObjectWidget<RenderWrap>
             throw new ArgumentOutOfRangeException(
                 parameterName,
                 value,
-                "定義済みの値を指定してください。"
+                ExceptionMessages.Wrap_UndefinedValue
             );
         }
     }

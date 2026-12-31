@@ -1,4 +1,5 @@
 ﻿using System.Globalization;
+using FloatSoda.Exceptions.Resources;
 using SkiaSharp;
 
 namespace FloatSoda.Geometrics;
@@ -42,7 +43,7 @@ public readonly record struct Color(byte Red, byte Green, byte Blue, byte Alpha 
             throw new ArgumentOutOfRangeException(
                 nameof(opacity),
                 opacity,
-                "不透明度は0.0から1.0までの値で指定してください。"
+                ExceptionMessages.Color_OpacityOutOfRange
             );
         }
 
@@ -68,7 +69,7 @@ public readonly record struct Color(byte Red, byte Green, byte Blue, byte Alpha 
     {
         if (string.IsNullOrWhiteSpace(webColor))
         {
-            throw new ArgumentException("カラーコードが空です。", nameof(webColor));
+            throw new ArgumentException(ExceptionMessages.Color_EmptyWebColor, nameof(webColor));
         }
 
         // 先頭の '#' を取り除く
@@ -122,7 +123,7 @@ public readonly record struct Color(byte Red, byte Green, byte Blue, byte Alpha 
                 return new Color(r, g, b);
             }
             default:
-                throw new FormatException($"無効なカラーコード形式です: {webColor}");
+                throw new FormatException(ExceptionMessages.Color_InvalidFormat(webColor));
         }
 
         // HexNumber は前後の空白を許すため、"# F0000" が通ってしまう。16進数の文字だけを受け付ける

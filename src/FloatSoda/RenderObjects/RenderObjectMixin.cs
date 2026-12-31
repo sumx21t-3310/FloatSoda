@@ -1,5 +1,6 @@
 using System.Collections;
 using FloatSoda.Core;
+using FloatSoda.Exceptions.Resources;
 
 namespace FloatSoda.RenderObjects;
 
@@ -120,11 +121,14 @@ public class MultiChildrenCollection<T>(RenderObject owner) : ICollection<T>
         var oldIndex = _children.IndexOf(child);
         if (oldIndex < 0)
             throw new ArgumentException(
-                "このコレクションが保持していない子は移動できません。",
+                ExceptionMessages.MultiChildrenCollection_MoveUnknownChild,
                 nameof(child)
             );
         if (ReferenceEquals(child, after))
-            throw new ArgumentException("子を自分自身の次へは移動できません。", nameof(after));
+            throw new ArgumentException(
+                ExceptionMessages.MultiChildrenCollection_MoveAfterItself,
+                nameof(after)
+            );
 
         _children.RemoveAt(oldIndex);
         var newIndex = IndexAfter(after);
@@ -142,7 +146,7 @@ public class MultiChildrenCollection<T>(RenderObject owner) : ICollection<T>
         var index = _children.IndexOf(after);
         if (index < 0)
             throw new ArgumentException(
-                "このコレクションが保持していない子は、挿入位置の基準にできません。",
+                ExceptionMessages.MultiChildrenCollection_UnknownAfter,
                 nameof(after)
             );
         return index + 1;

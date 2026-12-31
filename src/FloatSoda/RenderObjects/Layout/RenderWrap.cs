@@ -1,4 +1,5 @@
 using FloatSoda.Core;
+using FloatSoda.Exceptions.Resources;
 using FloatSoda.Geometrics;
 using FloatSoda.Geometry;
 using FloatSoda.Gesture;
@@ -412,7 +413,7 @@ public class RenderWrap : RenderBox, IHasMultiChildrenRenderObject
             throw new ArgumentOutOfRangeException(
                 parameterName,
                 value,
-                "間隔には0以上の有限値を指定してください。"
+                ExceptionMessages.Wrap_InvalidSpacing
             );
         }
     }
@@ -425,7 +426,7 @@ public class RenderWrap : RenderBox, IHasMultiChildrenRenderObject
             throw new ArgumentOutOfRangeException(
                 parameterName,
                 value,
-                "定義済みの値を指定してください。"
+                ExceptionMessages.Wrap_UndefinedValue
             );
         }
     }

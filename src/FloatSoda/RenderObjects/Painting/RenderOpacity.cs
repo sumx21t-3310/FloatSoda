@@ -1,3 +1,4 @@
+using FloatSoda.Exceptions.Resources;
 using FloatSoda.Geometry;
 using FloatSoda.Rendering.Layers;
 
@@ -24,7 +25,7 @@ public class RenderOpacity : RenderProxyBox
                 throw new ArgumentOutOfRangeException(
                     nameof(value),
                     value,
-                    "不透明度には0から1までの有限値を指定してください。"
+                    ExceptionMessages.Opacity_OutOfRange
                 );
             }
 

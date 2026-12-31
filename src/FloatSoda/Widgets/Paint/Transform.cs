@@ -1,4 +1,5 @@
 using System.Numerics;
+using FloatSoda.Exceptions.Resources;
 using FloatSoda.Geometrics;
 using FloatSoda.Geometry;
 using FloatSoda.RenderObjects.Painting;
@@ -40,7 +41,7 @@ public record Transform : SingleChildRenderObjectWidget<RenderTransform>
                 throw new ArgumentOutOfRangeException(
                     nameof(value),
                     value,
-                    "変換原点には有限値を指定してください。"
+                    ExceptionMessages.Transform_OriginNotFinite
                 );
             }
 
@@ -65,7 +66,7 @@ public record Transform : SingleChildRenderObjectWidget<RenderTransform>
                 throw new ArgumentOutOfRangeException(
                     nameof(value),
                     value,
-                    "配置値には有限値を指定してください。"
+                    ExceptionMessages.Alignment_NotFinite
                 );
             }
 
@@ -111,7 +112,7 @@ public record Transform : SingleChildRenderObjectWidget<RenderTransform>
             throw new ArgumentOutOfRangeException(
                 nameof(matrix),
                 matrix,
-                "変換行列の各成分には有限値を指定してください。"
+                ExceptionMessages.Transform_MatrixNotFinite
             );
         }
     }

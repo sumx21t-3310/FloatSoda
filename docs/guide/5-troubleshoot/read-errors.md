@@ -12,6 +12,8 @@
 - メッセージ全文
 - ログの先頭の語(`OpenVRの初期化に失敗しました`、`描画エラー` など)
 
+FloatSoda の例外メッセージの多くは、実行環境の言語(UI カルチャ)が英語のとき英語になります。このページの表は、日本語のメッセージで書いています。英語で出ているときは、例外の型と、メッセージに含まれる API の名前で探します。
+
 控えたら、次の表で当たる節を探します。
 
 | 出ているもの | 進む先 |
@@ -20,7 +22,7 @@
 | 起動時に警告が出るが、オーバーレイは表示される | [起動で警告が出るが、表示はされる](#起動で警告が出るが表示はされる) |
 | 動いていたアプリが、ログを出して終わる | [動いていたアプリが途中で止まる](#動いていたアプリが途中で止まる) |
 | `ArgumentOutOfRangeException`、`TypeInitializationException`、`FormatException` | [渡した値が不正だと言われる](#渡した値が不正だと言われる) |
-| `InvalidOperationException`(`…が祖先に見つかりません`) | [ウィンドウやサービスが祖先に見つからないと言われる](#ウィンドウやサービスが祖先に見つからないと言われる) |
+| `InvalidOperationException`(`…が祖先に見つかりません` / `… was not found among the ancestors`) | [ウィンドウやサービスが祖先に見つからないと言われる](#ウィンドウやサービスが祖先に見つからないと言われる) |
 
 AI に貼って聞くときは、メッセージ全文に加えて、FloatSoda のバージョンと、動かした窓の種類(`DashboardWindow` など)を添えると、原因を絞りやすくなります。
 
@@ -99,7 +101,7 @@ SteamVR を先に起動してから、アプリを起動し直してください
 
 | 例外 | 原因 | 直し方 |
 | :-- | :-- | :-- |
-| `ArgumentOutOfRangeException`(`TargetFrameRateは1以上である必要があります。`) | `FloatSodaOptions.TargetFrameRate` が 0 以下 | 1 以上の値にする。既定は 60 |
+| `ArgumentOutOfRangeException`(`TargetFrameRateは1以上である必要があります。` / 英語: `TargetFrameRate must be 1 or greater.`) | `FloatSodaOptions.TargetFrameRate` が 0 以下 | 1 以上の値にする。既定は 60 |
 | `TypeInitializationException`(`InnerException` が `NotSupportedException`: `InputAction<…> は未対応です。bool / float / Vector2 を使用してください。`) | `InputAction<T>` の `T` が対応外 | `T` を `bool`、`float`、`Vector2` のどれかにする |
 | `FormatException` | `with` 式で `AppKey` の `Value` に、空の値か使えない文字を含む値を入れた(`new AppKey("...")` の時点では検証されない) | 小文字の英字、数字、ドット、アンダースコアだけで書く |
 | `ArgumentOutOfRangeException`(`AppKey` の値) | `with` 式で `AppKey` の `Value` に 128 文字以上の値を入れた(`new AppKey("...")` の時点では検証されない) | 127 文字以下にする |
@@ -122,8 +124,8 @@ builder.Services.AddFloatSoda(new FloatSodaOptions
 
 | メッセージ | 原因 | 直し方 |
 | :-- | :-- | :-- |
-| `WindowWidgetが祖先に見つかりません。` | `WindowWidget.Of(context)` を、ウィンドウに包まれていない場所で呼んだ | `CreateWindow` に渡したウィンドウ(`DashboardWindow` など)の子孫のウィジェットで呼ぶ |
-| `ServiceScopeが祖先に見つかりません。` | `context.GetRequiredService<T>()` を、`ServiceProvider` に包まれていない場所で呼んだ | 画面のルートを `ServiceProvider` で包む |
+| `WindowWidgetが祖先に見つかりません。`(英語: `WindowWidget was not found among the ancestors.`) | `WindowWidget.Of(context)` を、ウィンドウに包まれていない場所で呼んだ | `CreateWindow` に渡したウィンドウ(`DashboardWindow` など)の子孫のウィジェットで呼ぶ |
+| `ServiceScopeが祖先に見つかりません。`(英語: `ServiceScope was not found among the ancestors.`) | `context.GetRequiredService<T>()` を、`ServiceProvider` に包まれていない場所で呼んだ | 画面のルートを `ServiceProvider` で包む |
 
 登録していないサービスを `GetRequiredService<T>()` で取り出したときも、`InvalidOperationException` になります。この場合は、`builder.Services` にそのサービスを登録します。包み方と登録の手順は [Generic Host の仕組みを使う](../4-build/mechanics/use-generic-host.md) にあります。
 

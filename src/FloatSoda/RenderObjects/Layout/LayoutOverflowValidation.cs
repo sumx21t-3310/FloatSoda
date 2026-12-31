@@ -1,3 +1,4 @@
+using FloatSoda.Exceptions.Resources;
 using FloatSoda.Geometrics;
 
 namespace FloatSoda.RenderObjects.Layout;
@@ -13,7 +14,7 @@ internal static class LayoutOverflowValidation
             throw new ArgumentOutOfRangeException(
                 parameterName,
                 alignment,
-                "配置値には有限値を指定してください。"
+                ExceptionMessages.Alignment_NotFinite
             );
         }
     }
@@ -26,7 +27,7 @@ internal static class LayoutOverflowValidation
             throw new ArgumentOutOfRangeException(
                 parameterName,
                 value,
-                "最小寸法には0以上の有限値を指定してください。"
+                ExceptionMessages.OverflowBox_InvalidMinimum
             );
         }
     }
@@ -46,7 +47,7 @@ internal static class LayoutOverflowValidation
             throw new ArgumentOutOfRangeException(
                 parameterName,
                 value,
-                "最大寸法には0以上の値または正の無限大を指定してください。"
+                ExceptionMessages.OverflowBox_InvalidMaximum
             );
         }
     }
@@ -57,7 +58,7 @@ internal static class LayoutOverflowValidation
         if (minimum > maximum)
         {
             throw new ArgumentException(
-                "最小寸法は最大寸法以下である必要があります。",
+                ExceptionMessages.OverflowBox_MinimumExceedsMaximum,
                 parameterName
             );
         }
