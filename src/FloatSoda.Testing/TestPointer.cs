@@ -49,10 +49,11 @@ public sealed class TestPointer
     {
         // 挙動:
         // 1. 終わった操作ならInvalidOperationException、testerが破棄済みならObjectDisposedExceptionを投げる。
-        // 2. RawPointerKind.Moveを流す。PointerControllerは押下中なのでPointerEventPhase.Moveにする。
+        // 2. 配送前に移動先を記録する。移動コールバックが例外を投げても、続くUpが最後の移動先で離すため。
+        // 3. RawPointerKind.Moveを流す。PointerControllerは押下中なのでPointerEventPhase.Moveにする。
         ThrowIfEnded();
-        _tester.RaisePointerEvents(new RawPointerEvent(RawPointerKind.Move, position));
         _position = position;
+        _tester.RaisePointerEvents(new RawPointerEvent(RawPointerKind.Move, position));
         return Task.CompletedTask;
     }
 

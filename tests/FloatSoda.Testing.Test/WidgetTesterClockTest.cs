@@ -418,4 +418,82 @@ public class WidgetTesterClockTest
         Assert.Equal(2, count);
         Assert.Single(tester.Find.Text("exited").Evaluate());
     }
+
+    [Fact]
+    public async Task Pump_コールバック発火中に別のTickerをStopしたとき_停止したTickerが発火しないこと()
+    {
+        using var tester = new WidgetTester();
+        var vsync = await PumpVsyncHost(tester);
+        var secondTicked = false;
+        WidgetTicker? second = null;
+        using var first = vsync.CreateTicker(_ => second!.Stop());
+        second = vsync.CreateTicker(_ => secondTicked = true);
+        using var secondDisposable = second;
+
+        first.Start();
+        second.Start();
+        await tester.Pump(TimeSpan.FromMilliseconds(16));
+
+        Assert.False(secondTicked);
+    }
+
+    /// <summary>Shift() の再レイアウトで起きたホバー解除の中で Task を完了させ、TaskBuilder の継続がキューに残る状況を再現する。</summary>
+    private sealed record HoverTaskShiftWidget : StatefulWidget<HoverTaskShiftWidget>
+    {
+        public required Action<HoverTaskShiftState> OnCreated { get; init; }
+
+        public override State<HoverTaskShiftWidget> CreateState() => new HoverTaskShiftState();
+    }
+
+    private sealed class HoverTaskShiftState : State<HoverTaskShiftWidget>
+    {
+        private readonly TaskCompletionSource<string> _tcs = new();
+        private bool _shifted;
+
+        public override void InitState() => Widget!.OnCreated(this);
+
+        public void Shift() => SetState(() => _shifted = true);
+
+        public override Widget Build(IBuildContext context) =>
+            new Align
+            {
+                Alignment = _shifted ? Alignment.BottomRight : Alignment.TopLeft,
+                Child = new PointerRegion
+                {
+                    OnPointerExit = _ => _tcs.TrySetResult("done"),
+                    Child = new SizedBox
+                    {
+                        Width = 100,
+                        Height = 100,
+                        Child = new TaskBuilder<string>
+                        {
+                            Task = _tcs.Task,
+                            Builder = (_, snapshot) =>
+                                new Text(snapshot.HasData ? snapshot.Data! : "waiting"),
+                        },
+                    },
+                },
+            };
+    }
+
+    [Fact]
+    public async Task PumpUntilSettled_レイアウト後のホバー変化でTaskが完了したとき_継続の再構築まで終わること()
+    {
+        using var tester = new WidgetTester();
+        HoverTaskShiftState? state = null;
+        await tester.PumpWidget(new HoverTaskShiftWidget { OnCreated = s => state = s });
+        await tester.MoveTo(new Offset(10, 10));
+
+        // 1回目の Pump のレイアウト後に OnPointerExit が走り、TaskBuilder の継続が BuildOwner のキューへ積まれる。
+        // HasPendingTasks により2回目の Pump が回り、継続の SetState と再構築まで完了する。
+        state!.Shift();
+
+        var count = await tester.PumpUntilSettled(
+            TimeSpan.FromMilliseconds(100),
+            TimeSpan.FromSeconds(1)
+        );
+
+        Assert.Equal(2, count);
+        Assert.Single(tester.Find.Text("done").Evaluate());
+    }
 }

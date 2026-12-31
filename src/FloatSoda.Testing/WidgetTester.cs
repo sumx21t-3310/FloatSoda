@@ -213,7 +213,8 @@ public sealed class WidgetTester : IDisposable
     /// <paramref name="timeout"/>を過ぎても落ち着かないとき。繰り返し続けるアニメーションがあると、必ずこの例外になります。
     /// </exception>
     /// <remarks>
-    /// 少なくとも1回はPumpします。Pumpのあと、未発火のフレームコールバックが0件で、再構築を待つElementもなければ、落ち着いたとみなします。
+    /// 少なくとも1回はPumpします。Pumpのあと、未発火のフレームコールバック、再構築を待つElement、
+    /// キューに残った未処理の継続Taskがいずれもなければ、落ち着いたとみなします。
     /// </remarks>
     public Task<int> PumpUntilSettled(TimeSpan step, TimeSpan timeout)
     {
@@ -221,7 +222,7 @@ public sealed class WidgetTester : IDisposable
         // 1. 引数を確かめる。破棄済みとPumpWidgetの前は、Pumpが投げる例外のまま通す。
         // 2. 終了時刻 = 呼んだ時点のClock + timeout。
         // 3. 繰り返し: Clockが終了時刻を過ぎていたらWidgetAssertionExceptionを投げる。
-        //    過ぎていなければPump(step)して回数を数え、未発火のコールバックとDirty Elementがあれば続ける。
+        //    過ぎていなければPump(step)して回数を数え、未発火のコールバック、Dirty Element、未処理の継続Taskがあれば続ける。
         // 4. 回数を返す。
         ObjectDisposedException.ThrowIf(_disposed, this);
         ArgumentOutOfRangeException.ThrowIfLessThanOrEqual(step, TimeSpan.Zero);
@@ -242,7 +243,11 @@ public sealed class WidgetTester : IDisposable
 
             Pump(step);
             count++;
-        } while (_binding.PendingFrameCallbackCount > 0 || _binding.HasDirtyElements);
+        } while (
+            _binding.PendingFrameCallbackCount > 0
+            || _binding.HasDirtyElements
+            || _binding.HasPendingTasks
+        );
 
         return Task.FromResult(count);
     }

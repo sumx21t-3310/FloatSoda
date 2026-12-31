@@ -293,4 +293,40 @@ public class WidgetTesterPointerTest
 
         await Assert.ThrowsAsync<ObjectDisposedException>(() => pointer.MoveTo(new Offset(20, 20)));
     }
+
+    [Fact]
+    public async Task Up_MoveToのコールバックが例外を投げたあと_移動先の座標で解放されること()
+    {
+        using var tester = new WidgetTester();
+        var threw = false;
+        Offset? upPosition = null;
+        await tester.PumpWidget(
+            new Align
+            {
+                Alignment = Alignment.TopLeft,
+                Child = new Listener
+                {
+                    Behaviour = HitTestBehaviour.Opaque,
+                    OnPointerMove = _ =>
+                    {
+                        if (!threw)
+                        {
+                            threw = true;
+                            throw new InvalidOperationException("move failed");
+                        }
+                    },
+                    OnPointerUp = e => upPosition = e.Position,
+                    Child = new SizedBox { Width = 100, Height = 100 },
+                },
+            }
+        );
+
+        var pointer = await tester.StartGesture(new Offset(10, 10));
+        await Assert.ThrowsAsync<InvalidOperationException>(() =>
+            pointer.MoveTo(new Offset(20, 20))
+        );
+        await pointer.Up();
+
+        Assert.Equal(new Offset(20, 20), upPosition);
+    }
 }

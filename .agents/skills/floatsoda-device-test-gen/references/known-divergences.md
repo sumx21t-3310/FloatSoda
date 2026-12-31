@@ -343,7 +343,7 @@ FloatSoda の挙動 / 理由 / 差異を固定するテスト / 利用者向け 
 
 ## 20. `TestPointer.Leave` で、押下中のポインタをオーバーレイの外へ出せる
 
-- **FloatSoda**: `src/FloatSoda.Testing/TestPointer.cs:90` の `Leave(position)` は、生ポインタイベントの `Leave` を
+- **FloatSoda**: `src/FloatSoda.Testing/TestPointer.cs:91` の `Leave(position)` は、生ポインタイベントの `Leave` を
   `PointerController` へ流す。押下中なので `PointerController` が `Cancel` と `Remove` を合成し、押したウィジェットには
   `Cancel`、ホバー中の領域には `Exit` が届き、`OnTap` は発火しない。
 - **Flutter**: `TestGesture` に同じ操作はない。近いのは `cancel()` と `removePointer()` を順に呼ぶ書き方
@@ -352,32 +352,32 @@ FloatSoda の挙動 / 理由 / 差異を固定するテスト / 利用者向け 
   実機の `PointerController` が合成する `Cancel` を、テストでも1回の操作で通せるようにする。
 - **Test**: `tests/FloatSoda.Testing.Test/WidgetTesterPointerTest.cs` の
   `Leave_押下中にLeaveしたとき_CancelとExitが届き_そのあとのタップが効くこと`
-- **Docs**: — (not set) — `FloatSoda.Testing` の利用者向けページがまだない。
+- **Docs**: `docs/guide/4-build/input/test-without-hmd.md` の「方法3: コードから操作と時間を進めて確かめる」
 - **Observation**: `HEADLESS`
 - **Label**: unlabelled — 2026-11-29 にオーナーが deliberate を外し、DevEx を確かめてから決めると判断した。
   Why の理由は VR の使い方に由来し、deliberate を C# 側の理由に限る基準に当たらないため。
 
 ## 21. `WidgetTester.MoveTo` で、ボタンを押さずにホバーを動かせる
 
-- **FloatSoda**: `src/FloatSoda.Testing/WidgetTester.cs:301` の `MoveTo(position)` は、ポインタが枠外なら `Enter`、枠内なら
+- **FloatSoda**: `src/FloatSoda.Testing/WidgetTester.cs:306` の `MoveTo(position)` は、ポインタが枠外なら `Enter`、枠内なら
   `Move` を流す。`PointerRegion` に `OnPointerEnter` と `OnPointerExit` が届く。
 - **Flutter**: `WidgetTester` に同じ操作はない。マウスの `TestGesture` を `createGesture(kind: PointerDeviceKind.mouse)` で作り、
   `addPointer` と `moveTo` で動かす(`packages/flutter_test/lib/src/controller.dart:1863`)。
 - **Test**: `tests/FloatSoda.Testing.Test/WidgetTesterPointerTest.cs` の `MoveTo_領域の内外へ動かしたとき_EnterとExitが届くこと`
-- **Docs**: — (not set) — `FloatSoda.Testing` の利用者向けページがまだない。
+- **Docs**: `docs/guide/4-build/input/test-without-hmd.md` の「方法3: コードから操作と時間を進めて確かめる」
 - **Observation**: `HEADLESS`
 - **Label**: unlabelled — #239 の API 案にあるが、意図的な違いとして挙げられているのは `TestPointer.Leave` だけ。
 
 ## 22. `WidgetTester` のポインタは1本だけで、押下中に別のポインタを使えない
 
 - **FloatSoda**: `StartGesture` で作った `TestPointer` を `Up` か `Leave` で終えるまで、`TapAt`、`MoveTo`、`StartGesture` は
-  `InvalidOperationException` を投げる(`src/FloatSoda.Testing/WidgetTester.cs:374`)。`PointerController` が
+  `InvalidOperationException` を投げる(`src/FloatSoda.Testing/WidgetTester.cs:379`)。`PointerController` が
   ポインタを1本しか扱わないため(`src/FloatSoda.Engine.Abstractions/Input/PointerController.cs`)。
 - **Flutter**: ポインタの番号を指定しない `tapAt` や `startGesture` は、`_getNextPointer()` で新しい番号を振る
   (`packages/flutter_test/lib/src/controller.dart:1837-1843`)。そのため、押下中のジェスチャがあっても別のポインタで操作できる。
 - **Test**: `tests/FloatSoda.Testing.Test/WidgetTesterPointerTest.cs` の
   `StartGesture_操作中にTapAtを呼んだとき_InvalidOperationExceptionを投げること`
-- **Docs**: — (not set)
+- **Docs**: `docs/guide/4-build/input/test-without-hmd.md` の「方法3: コードから操作と時間を進めて確かめる」
 - **Observation**: `HEADLESS`
 - **Label**: unlabelled — 2本のコントローラーのレーザーを同時に扱う入力の対応と合わせて決める。
 
