@@ -22,6 +22,7 @@
 
 ### Fixed
 
+- ダッシュボードオーバーレイにレーザーが入った直後、初期値または前回の座標でホバー判定が始まり、別の `PointerRegion` に一時的に `OnPointerEnter` が通知される問題を修正。現在の座標を持つ移動か左ボタンの押下が届いてから判定を始める(#191)
 - `RenderConstrainedBox` の `AdditionalConstraints` の上限が無限のとき、固有サイズ(intrinsic)が無限大になる問題を修正。Flutter と同じく、子の固有サイズを返す。子へ問い合わせる交差軸の値も、無限大に変えずにそのまま渡す(#268)
 - 子のない `RenderConstrainedBox` が前回のレイアウトの大きさを引き継ぎ、制約が緩くなっても縮まない問題を修正。子なしの `SizedBox` と `ConstrainedBox` も同じ影響を受けていた。Flutter と同じく、制約が許す最小の大きさになる(#268)
 

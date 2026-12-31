@@ -14,6 +14,10 @@ namespace FloatSoda.Engine.OVR;
 /// 実測で確認済みのため、座標はそのまま使用します（y 反転すると上下鏡映になる）。
 /// イベントは <see cref="VREventDispatcher.PollEvents"/> を呼んだスレッドで発火します。
 /// </summary>
+/// <remarks>
+/// <c>VREvent_MouseEnter</c> は現在の座標を持たないため、<see cref="RawPointerKind.Enter"/> は発行しません。
+/// ポインターの追加は、最初に届いた座標付きイベントから <see cref="PointerController"/> が合成します。
+/// </remarks>
 public sealed class OverlayMouseRawPointerSource : IRawPointerSource
 {
     private readonly VREventDispatcher _dispatcher;
@@ -30,15 +34,11 @@ public sealed class OverlayMouseRawPointerSource : IRawPointerSource
     {
         _dispatcher = dispatcher;
 
-        _dispatcher.Register(EVREventType.VREvent_MouseEnter, OnFocusEnter);
         _dispatcher.Register(EVREventType.VREvent_MouseLeave, OnFocusLeave);
         _dispatcher.Register(EVREventType.VREvent_MouseMove, OnMouseMove);
         _dispatcher.Register(EVREventType.VREvent_MouseButtonDown, OnMouseButtonDown);
         _dispatcher.Register(EVREventType.VREvent_MouseButtonUp, OnMouseButtonUp);
     }
-
-    private void OnFocusEnter(in VREvent_t vrEvent) =>
-        OnPointerEvent?.Invoke(new RawPointerEvent(RawPointerKind.Enter, _currentPosition));
 
     private void OnFocusLeave(in VREvent_t vrEvent) =>
         OnPointerEvent?.Invoke(new RawPointerEvent(RawPointerKind.Leave, _currentPosition));
@@ -88,7 +88,6 @@ public sealed class OverlayMouseRawPointerSource : IRawPointerSource
     /// </summary>
     public void Dispose()
     {
-        _dispatcher.Unregister(EVREventType.VREvent_MouseEnter, OnFocusEnter);
         _dispatcher.Unregister(EVREventType.VREvent_MouseLeave, OnFocusLeave);
         _dispatcher.Unregister(EVREventType.VREvent_MouseMove, OnMouseMove);
         _dispatcher.Unregister(EVREventType.VREvent_MouseButtonDown, OnMouseButtonDown);
