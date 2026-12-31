@@ -3,12 +3,12 @@ using FloatSoda.OVR.Exceptions.Resources;
 namespace FloatSoda.OVR.Exceptions;
 
 /// <summary>
-/// Thrown when an OpenVR compositor operation (<see cref="EVRCompositorError"/>) fails.
+/// OpenVR のコンポジター操作が失敗した場合(<see cref="EVRCompositorError"/>)にスローされる例外です。
 /// </summary>
 public class VRCompositorException(string message, EVRCompositorError errorCode)
     : OpenVRSystemException<EVRCompositorError>(message, errorCode)
 {
-    /// <summary>Creates an exception with a message derived from <paramref name="error"/>.</summary>
+    /// <summary><paramref name="error"/> に対応するメッセージを持つ例外を作成します。</summary>
     public VRCompositorException(EVRCompositorError error)
         : this(GetMessage(error), error) { }
 
@@ -41,7 +41,7 @@ public class VRCompositorException(string message, EVRCompositorError errorCode)
             _ => string.Format(ExceptionMessages.VRCompositorException_UnexpectedError, error),
         };
 
-    /// <summary>Throws a <see cref="VRCompositorException"/> if <paramref name="error"/> indicates a failure.</summary>
+    /// <summary><paramref name="error"/> が失敗を示す場合に <see cref="VRCompositorException"/> をスローします。</summary>
     public static void ThrowIfError(EVRCompositorError error)
     {
         if (error == EVRCompositorError.None)

@@ -3,12 +3,12 @@
 namespace FloatSoda.OVR.Exceptions;
 
 /// <summary>
-/// Thrown when an OpenVR screenshot operation (<see cref="EVRScreenshotError"/>) fails.
+/// OpenVR のスクリーンショット操作が失敗した場合(<see cref="EVRScreenshotError"/>)にスローされる例外です。
 /// </summary>
 public class VRScreenshotException(string message, EVRScreenshotError errorCode)
     : OpenVRSystemException<EVRScreenshotError>(message, errorCode)
 {
-    /// <summary>Creates an exception with a message derived from <paramref name="errorCode"/>.</summary>
+    /// <summary><paramref name="errorCode"/> に対応するメッセージを持つ例外を作成します。</summary>
     public VRScreenshotException(EVRScreenshotError errorCode)
         : this(GetMessage(errorCode), errorCode) { }
 
@@ -29,7 +29,7 @@ public class VRScreenshotException(string message, EVRScreenshotError errorCode)
             _ => string.Format(ExceptionMessages.VRScreenshotException_UnexpectedError, error),
         };
 
-    /// <summary>Throws a <see cref="VRScreenshotException"/> if <paramref name="error"/> indicates a failure.</summary>
+    /// <summary><paramref name="error"/> が失敗を示す場合に <see cref="VRScreenshotException"/> をスローします。</summary>
     public static void ThrowIfError(EVRScreenshotError error)
     {
         if (error == EVRScreenshotError.None)

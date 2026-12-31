@@ -1,20 +1,20 @@
 namespace FloatSoda.OVR;
 
-/// <summary>Describes a pointer event in normalized overlay texture coordinates.</summary>
-/// <param name="X">The horizontal texture coordinate.</param>
-/// <param name="Y">The vertical texture coordinate.</param>
-/// <param name="Change">The pointer phase observed during this poll.</param>
+/// <summary>オーバーレイの正規化テクスチャ座標で表したポインターイベントです。</summary>
+/// <param name="X">水平方向のテクスチャ座標。</param>
+/// <param name="Y">垂直方向のテクスチャ座標。</param>
+/// <param name="Change">今回のポーリングで検出したポインターのフェーズ。</param>
 public readonly record struct PointerData(float X, float Y, PointerChange Change);
 
-/// <summary>Identifies how the primary pointer button changed.</summary>
+/// <summary>ポインターの主ボタンがどう変化したかを表します。</summary>
 public enum PointerChange
 {
-    /// <summary>The primary button was released during this poll.</summary>
+    /// <summary>今回のポーリングで主ボタンが離されました。</summary>
     Up,
 
-    /// <summary>The primary button was pressed during this poll.</summary>
+    /// <summary>今回のポーリングで主ボタンが押されました。</summary>
     Down,
 
-    /// <summary>The pointer is hovering and the primary button did not change.</summary>
+    /// <summary>ポインターがオーバーレイ上にあり、主ボタンの状態は変化していません。</summary>
     Hover,
 }

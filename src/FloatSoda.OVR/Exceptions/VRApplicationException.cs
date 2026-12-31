@@ -3,12 +3,12 @@ using FloatSoda.OVR.Exceptions.Resources;
 namespace FloatSoda.OVR.Exceptions;
 
 /// <summary>
-/// Thrown when an OpenVR application management operation (<see cref="EVRApplicationError"/>) fails.
+/// OpenVR のアプリケーション管理操作が失敗した場合(<see cref="EVRApplicationError"/>)にスローされる例外です。
 /// </summary>
 public class VRApplicationException(string message, EVRApplicationError errorCode)
     : OpenVRSystemException<EVRApplicationError>(message, errorCode)
 {
-    /// <summary>Creates an exception with a message derived from <paramref name="errorCode"/>.</summary>
+    /// <summary><paramref name="errorCode"/> に対応するメッセージを持つ例外を作成します。</summary>
     public VRApplicationException(EVRApplicationError errorCode)
         : this(GetMessage(errorCode), errorCode) { }
 
@@ -63,7 +63,7 @@ public class VRApplicationException(string message, EVRApplicationError errorCod
         };
     }
 
-    /// <summary>Throws a <see cref="VRApplicationException"/> if <paramref name="error"/> indicates a failure.</summary>
+    /// <summary><paramref name="error"/> が失敗を示す場合に <see cref="VRApplicationException"/> をスローします。</summary>
     public static void ThrowIfError(EVRApplicationError error)
     {
         if (error == EVRApplicationError.None)

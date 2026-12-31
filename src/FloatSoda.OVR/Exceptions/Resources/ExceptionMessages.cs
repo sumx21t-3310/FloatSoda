@@ -4,9 +4,9 @@ using System.Resources;
 namespace FloatSoda.OVR.Exceptions.Resources;
 
 /// <summary>
-/// Strongly-typed accessor for the localized exception message strings in
-/// ExceptionMessages.resx (default/ja) and ExceptionMessages.en.resx (en satellite).
-/// Resolves via <see cref="CultureInfo.CurrentUICulture"/>.
+/// ローカライズされた例外メッセージを、型付きのプロパティとして取得します。
+/// 文字列は ExceptionMessages.resx(既定、日本語)と ExceptionMessages.en.resx(英語サテライト)にあり、
+/// <see cref="CultureInfo.CurrentUICulture"/> に従って解決します。
 /// </summary>
 internal static class ExceptionMessages
 {

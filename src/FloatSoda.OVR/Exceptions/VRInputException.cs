@@ -3,12 +3,12 @@ using FloatSoda.OVR.Exceptions.Resources;
 namespace FloatSoda.OVR.Exceptions;
 
 /// <summary>
-/// Thrown when an OpenVR input (action system) operation (<see cref="EVRInputError"/>) fails.
+/// OpenVR の入力(アクションシステム)操作が失敗した場合(<see cref="EVRInputError"/>)にスローされる例外です。
 /// </summary>
 public class VRInputException(string message, EVRInputError errorCode)
     : OpenVRSystemException<EVRInputError>(message, errorCode)
 {
-    /// <summary>Creates an exception with a message derived from <paramref name="errorCode"/>.</summary>
+    /// <summary><paramref name="errorCode"/> に対応するメッセージを持つ例外を作成します。</summary>
     public VRInputException(EVRInputError errorCode)
         : this(GetMessage(errorCode), errorCode) { }
 
@@ -43,7 +43,7 @@ public class VRInputException(string message, EVRInputError errorCode)
             _ => string.Format(ExceptionMessages.VRInputException_UnexpectedError, error),
         };
 
-    /// <summary>Throws a <see cref="VRInputException"/> if <paramref name="error"/> indicates a failure.</summary>
+    /// <summary><paramref name="error"/> が失敗を示す場合に <see cref="VRInputException"/> をスローします。</summary>
     public static void ThrowIfError(EVRInputError error)
     {
         if (error == EVRInputError.None)

@@ -2,20 +2,20 @@ using FloatSoda.OVR.Exceptions;
 
 namespace FloatSoda.OVR.Overlay;
 
-/// <summary>Owns the SteamVR identity and native handle of an overlay.</summary>
+/// <summary>オーバーレイの SteamVR 上の識別情報とネイティブハンドルを所有します。</summary>
 public interface IOverlayIdentity : IDisposable
 {
-    /// <summary>Gets the stable key used to identify the overlay in SteamVR.</summary>
+    /// <summary>SteamVR 上でオーバーレイを識別するための、変わらないキーを取得します。</summary>
     string Key { get; }
 
-    /// <summary>Gets the user-facing overlay name.</summary>
+    /// <summary>ユーザーに表示されるオーバーレイ名を取得します。</summary>
     string Name { get; }
 
-    /// <summary>Gets the native OpenVR overlay handle.</summary>
+    /// <summary>OpenVR のネイティブオーバーレイハンドルを取得します。</summary>
     ulong Handle { get; }
 }
 
-/// <summary>Creates or adopts the identity of a regular OpenVR overlay.</summary>
+/// <summary>通常の OpenVR オーバーレイの識別情報を新規作成するか、既存のものを引き継ぎます。</summary>
 public class OverlayIdentity : IOverlayIdentity
 {
     private ulong _handle;
@@ -33,10 +33,10 @@ public class OverlayIdentity : IOverlayIdentity
         private set => _handle = value;
     }
 
-    /// <summary>Creates a new overlay identity or adopts an existing handle.</summary>
-    /// <param name="key">The stable key used to identify the overlay in SteamVR.</param>
-    /// <param name="name">The user-facing overlay name.</param>
-    /// <param name="overlayHandle">An existing handle to adopt, or the invalid handle to create a new overlay.</param>
+    /// <summary>オーバーレイの識別情報を新規作成するか、既存のハンドルを引き継ぎます。</summary>
+    /// <param name="key">SteamVR 上でオーバーレイを識別するための、変わらないキー。</param>
+    /// <param name="name">ユーザーに表示されるオーバーレイ名。</param>
+    /// <param name="overlayHandle">引き継ぐ既存のハンドル。無効なハンドルを指定すると、新しいオーバーレイを作成します。</param>
     public OverlayIdentity(
         string key,
         string name,
@@ -53,7 +53,7 @@ public class OverlayIdentity : IOverlayIdentity
         }
     }
 
-    /// <summary>Destroys the owned OpenVR overlay if it has not already been destroyed.</summary>
+    /// <summary>所有する OpenVR オーバーレイがまだ破棄されていない場合に破棄します。</summary>
     public virtual void Dispose()
     {
         if (Handle != OpenVR.k_ulOverlayHandleInvalid)
@@ -64,7 +64,7 @@ public class OverlayIdentity : IOverlayIdentity
     }
 }
 
-/// <summary>Owns the main and thumbnail handles of a SteamVR dashboard overlay.</summary>
+/// <summary>SteamVR ダッシュボードオーバーレイの本体とサムネイルのハンドルを所有します。</summary>
 public class DashboardOverlayIdentity : IOverlayIdentity
 {
     /// <inheritdoc />
@@ -76,12 +76,12 @@ public class DashboardOverlayIdentity : IOverlayIdentity
     /// <inheritdoc />
     public ulong Handle { get; private set; }
 
-    /// <summary>Gets the native handle for the dashboard thumbnail.</summary>
+    /// <summary>ダッシュボードのサムネイルのネイティブハンドルを取得します。</summary>
     public ulong ThumbnailHandle { get; private set; }
 
-    /// <summary>Creates a dashboard overlay and its thumbnail.</summary>
-    /// <param name="key">The stable key used to identify the overlay in SteamVR.</param>
-    /// <param name="name">The user-facing dashboard name.</param>
+    /// <summary>ダッシュボードオーバーレイとそのサムネイルを作成します。</summary>
+    /// <param name="key">SteamVR 上でオーバーレイを識別するための、変わらないキー。</param>
+    /// <param name="name">ユーザーに表示されるダッシュボード名。</param>
     public DashboardOverlayIdentity(string key, string name)
     {
         Key = key;
@@ -98,7 +98,7 @@ public class DashboardOverlayIdentity : IOverlayIdentity
         ThumbnailHandle = thumbHandle;
     }
 
-    /// <summary>Destroys the dashboard overlay if it has not already been destroyed.</summary>
+    /// <summary>ダッシュボードオーバーレイがまだ破棄されていない場合に破棄します。</summary>
     public void Dispose()
     {
         if (Handle != OpenVR.k_ulOverlayHandleInvalid)

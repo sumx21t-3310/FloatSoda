@@ -4,11 +4,11 @@ using FloatSoda.OVR.Math;
 
 namespace FloatSoda.OVR.Overlay;
 
-/// <summary>Reads or changes an overlay's opacity.</summary>
-/// <param name="overlayHandle">The overlay handle to control.</param>
+/// <summary>オーバーレイの不透明度を取得または変更します。</summary>
+/// <param name="overlayHandle">操作対象のオーバーレイハンドル。</param>
 public sealed class OverlayOpacity(ulong overlayHandle)
 {
-    /// <summary>Gets or sets the overlay alpha value.</summary>
+    /// <summary>オーバーレイのアルファ値を取得または設定します。</summary>
     public float Value
     {
         get
@@ -21,14 +21,14 @@ public sealed class OverlayOpacity(ulong overlayHandle)
     }
 }
 
-/// <summary>Triggers haptic feedback from the laser mouse associated with an overlay.</summary>
-/// <param name="overlayHandle">The overlay handle to control.</param>
+/// <summary>オーバーレイに対応するレーザーポインター(OpenVR のレーザーマウス)に触覚フィードバックを発生させます。</summary>
+/// <param name="overlayHandle">操作対象のオーバーレイハンドル。</param>
 public sealed class OverlayVibration(ulong overlayHandle)
 {
-    /// <summary>Triggers a haptic vibration.</summary>
-    /// <param name="duration">How long the vibration lasts.</param>
-    /// <param name="frequency">The vibration frequency in hertz.</param>
-    /// <param name="amplitude">The vibration amplitude.</param>
+    /// <summary>振動を発生させます。</summary>
+    /// <param name="duration">振動の継続時間。</param>
+    /// <param name="frequency">振動の周波数。単位はヘルツです。</param>
+    /// <param name="amplitude">振動の振幅。</param>
     public void Trigger(TimeSpan duration, float frequency, float amplitude)
     {
         OpenVR
@@ -41,27 +41,27 @@ public sealed class OverlayVibration(ulong overlayHandle)
             .ThrowIfError();
     }
 
-    /// <summary>Triggers a predefined vibration clip.</summary>
-    /// <param name="clip">The vibration parameters to use.</param>
+    /// <summary>定義済みの振動クリップを再生します。</summary>
+    /// <param name="clip">使用する振動のパラメーター。</param>
     public void Trigger(VibrationClip clip) =>
         Trigger(clip.Duration, clip.Frequency, clip.Amplitude);
 }
 
-/// <summary>Defines the duration, frequency, and amplitude of haptic feedback.</summary>
-/// <param name="Duration">How long the vibration lasts.</param>
-/// <param name="Frequency">The vibration frequency in hertz.</param>
-/// <param name="Amplitude">The vibration amplitude.</param>
+/// <summary>触覚フィードバックの継続時間、周波数、振幅を定義します。</summary>
+/// <param name="Duration">振動の継続時間。</param>
+/// <param name="Frequency">振動の周波数。単位はヘルツです。</param>
+/// <param name="Amplitude">振動の振幅。</param>
 public readonly record struct VibrationClip(
     TimeSpan Duration,
     float Frequency = 2000,
     float Amplitude = 0.25f
 );
 
-/// <summary>Reads or changes an overlay's physical width.</summary>
-/// <param name="overlayHandle">The overlay handle to control.</param>
+/// <summary>オーバーレイの物理的な幅を取得または変更します。</summary>
+/// <param name="overlayHandle">操作対象のオーバーレイハンドル。</param>
 public sealed class OverlayWidthInMeters(ulong overlayHandle)
 {
-    /// <summary>Gets or sets the overlay width in meters.</summary>
+    /// <summary>オーバーレイの幅を取得または設定します。単位はメートルです。</summary>
     public float Value
     {
         get
@@ -74,11 +74,11 @@ public sealed class OverlayWidthInMeters(ulong overlayHandle)
     }
 }
 
-/// <summary>Reads or changes the curvature applied to an overlay.</summary>
-/// <param name="overlayHandle">The overlay handle to control.</param>
+/// <summary>オーバーレイに適用する曲率を取得または変更します。</summary>
+/// <param name="overlayHandle">操作対象のオーバーレイハンドル。</param>
 public sealed class OverlayCurvature(ulong overlayHandle)
 {
-    /// <summary>Gets or sets the overlay curvature.</summary>
+    /// <summary>オーバーレイの曲率を取得または設定します。</summary>
     public float Value
     {
         get
@@ -91,13 +91,13 @@ public sealed class OverlayCurvature(ulong overlayHandle)
     }
 }
 
-/// <summary>Represents an overlay position and rotation that is applied to OpenVR when changed.</summary>
+/// <summary>オーバーレイの位置と回転を表します。値を設定すると OpenVR に適用されます。</summary>
 public abstract class OverlayTransform
 {
     private Vector3 _position;
     private Quaternion _rotation = Quaternion.Identity;
 
-    /// <summary>Gets or sets the overlay translation in meters.</summary>
+    /// <summary>オーバーレイの位置を取得または設定します。単位はメートルです。</summary>
     public Vector3 Position
     {
         get => _position;
@@ -108,7 +108,7 @@ public abstract class OverlayTransform
         }
     }
 
-    /// <summary>Gets or sets the overlay orientation.</summary>
+    /// <summary>オーバーレイの向きを取得または設定します。</summary>
     public Quaternion Rotation
     {
         get => _rotation;
@@ -119,19 +119,19 @@ public abstract class OverlayTransform
         }
     }
 
-    /// <summary>Builds the affine transformation matrix for the current position and rotation.</summary>
+    /// <summary>現在の位置と回転からアフィン変換行列を作成します。</summary>
     protected Matrix4x4 GetMatrix() =>
         Matrix4x4.CreateFromQuaternion(_rotation) * Matrix4x4.CreateTranslation(_position);
 
-    /// <summary>Writes the current transform to OpenVR.</summary>
+    /// <summary>現在のトランスフォームを OpenVR に適用します。</summary>
     public abstract void Apply();
 }
 
-/// <summary>Positions an overlay at an absolute location in a tracking universe.</summary>
-/// <param name="overlayHandle">The overlay handle to control.</param>
+/// <summary>オーバーレイをトラッキング空間内の絶対位置に配置します。</summary>
+/// <param name="overlayHandle">操作対象のオーバーレイハンドル。</param>
 public sealed class WorldOverlayTransform(ulong overlayHandle) : OverlayTransform
 {
-    /// <summary>Gets or sets the tracking universe in which the transform is expressed.</summary>
+    /// <summary>トランスフォームの基準となるトラッキング空間を取得または設定します。</summary>
     public ETrackingUniverseOrigin Origin
     {
         get => _origin;
@@ -153,16 +153,16 @@ public sealed class WorldOverlayTransform(ulong overlayHandle) : OverlayTransfor
     }
 }
 
-/// <summary>Positions an overlay relative to a tracked device.</summary>
-/// <param name="overlayHandle">The overlay handle to control.</param>
+/// <summary>オーバーレイをトラッキングデバイスからの相対位置に配置します。</summary>
+/// <param name="overlayHandle">操作対象のオーバーレイハンドル。</param>
 public sealed class DeviceTrackedOverlayTransform(ulong overlayHandle) : OverlayTransform
 {
-    /// <summary>Gets or sets the logical device to which the overlay is attached.</summary>
-    /// <remarks>Changing the target does not apply the transform until <see cref="Apply"/> is called.</remarks>
+    /// <summary>オーバーレイを追従させるデバイスの論理的な役割を取得または設定します。</summary>
+    /// <remarks>値を変更しても、<see cref="Apply"/> を呼び出すまでトランスフォームは適用されません。</remarks>
     public TrackedDevice Target { get; set; } = TrackedDevice.HMD;
 
-    /// <summary>Gets whether the most recent apply was deferred because <see cref="Target"/> was disconnected.</summary>
-    /// <remarks>Use this value to decide whether a device-connection event should trigger another <see cref="Apply"/>.</remarks>
+    /// <summary><see cref="Target"/> が未接続だったために、直近の適用が保留されたかどうかを取得します。</summary>
+    /// <remarks>デバイスの接続イベントを受けて <see cref="Apply"/> を再度呼び出すかどうかの判断に使います。</remarks>
     public bool PendingReapply { get; private set; }
 
     /// <inheritdoc />
@@ -190,32 +190,32 @@ public sealed class DeviceTrackedOverlayTransform(ulong overlayHandle) : Overlay
     }
 }
 
-/// <summary>Sets the texture displayed by an overlay.</summary>
-/// <param name="overlayHandle">The overlay handle to control.</param>
+/// <summary>オーバーレイに表示するテクスチャを設定します。</summary>
+/// <param name="overlayHandle">操作対象のオーバーレイハンドル。</param>
 public sealed class OverlayTexture(ulong overlayHandle)
 {
-    /// <summary>Loads the overlay texture from an image file.</summary>
-    /// <param name="path">The image path passed to OpenVR.</param>
+    /// <summary>画像ファイルからオーバーレイのテクスチャを読み込みます。</summary>
+    /// <param name="path">OpenVR に渡す画像ファイルのパス。</param>
     public void FromFile(string path) =>
         OpenVR.Overlay.SetOverlayFromFile(overlayHandle, path).ThrowIfError();
 
-    /// <summary>Sets the overlay texture from an OpenVR texture descriptor.</summary>
-    /// <param name="texture">The texture descriptor to submit.</param>
+    /// <summary>OpenVR のテクスチャ記述子からオーバーレイのテクスチャを設定します。</summary>
+    /// <param name="texture">OpenVR に渡すテクスチャ記述子。</param>
     public void FromTexture_t(Texture_t texture) =>
         OpenVR.Overlay.SetOverlayTexture(overlayHandle, ref texture).ThrowIfError();
 }
 
-/// <summary>Shows, hides, or queries an overlay.</summary>
-/// <param name="overlayHandle">The overlay handle to control.</param>
+/// <summary>オーバーレイの表示、非表示、表示状態の取得を行います。</summary>
+/// <param name="overlayHandle">操作対象のオーバーレイハンドル。</param>
 public sealed class OverlayVisibility(ulong overlayHandle)
 {
-    /// <summary>Shows the overlay.</summary>
+    /// <summary>オーバーレイを表示します。</summary>
     public void Show() => OpenVR.Overlay.ShowOverlay(overlayHandle).ThrowIfError();
 
-    /// <summary>Hides the overlay.</summary>
+    /// <summary>オーバーレイを非表示にします。</summary>
     public void Hide() => OpenVR.Overlay.HideOverlay(overlayHandle).ThrowIfError();
 
-    /// <summary>Gets or sets whether the overlay is visible.</summary>
+    /// <summary>オーバーレイが表示されているかどうかを取得または設定します。</summary>
     public bool Visible
     {
         get => OpenVR.Overlay.IsOverlayVisible(overlayHandle);
@@ -233,8 +233,8 @@ public sealed class OverlayVisibility(ulong overlayHandle)
     }
 }
 
-/// <summary>Reads or changes individual OpenVR overlay flags.</summary>
-/// <param name="overlayHandle">The overlay handle to control.</param>
+/// <summary>OpenVR のオーバーレイフラグを個別に取得または変更します。</summary>
+/// <param name="overlayHandle">操作対象のオーバーレイハンドル。</param>
 public sealed class OverlayState(ulong overlayHandle)
 {
     private void SetState(VROverlayFlags flag, bool value)
@@ -249,8 +249,8 @@ public sealed class OverlayState(ulong overlayHandle)
         return value;
     }
 
-    /// <summary>Gets or sets an OpenVR overlay flag.</summary>
-    /// <param name="flag">The flag to read or change.</param>
+    /// <summary>OpenVR のオーバーレイフラグを取得または設定します。</summary>
+    /// <param name="flag">取得または変更するフラグ。</param>
     public bool this[VROverlayFlags flag]
     {
         get => GetState(flag);
@@ -258,14 +258,14 @@ public sealed class OverlayState(ulong overlayHandle)
     }
 }
 
-/// <summary>Configures and queries overlay input behavior.</summary>
-/// <param name="overlayHandle">The overlay handle to control.</param>
+/// <summary>オーバーレイの入力動作を設定し、状態を取得します。</summary>
+/// <param name="overlayHandle">操作対象のオーバーレイハンドル。</param>
 public sealed class OverlayInput(ulong overlayHandle)
 {
-    /// <summary>Gets whether the overlay is currently the hover target.</summary>
+    /// <summary>オーバーレイが現在ホバー対象かどうかを取得します。</summary>
     public bool IsHovered => OpenVR.Overlay.IsHoverTargetOverlay(overlayHandle);
 
-    /// <summary>Gets or sets how the overlay receives input.</summary>
+    /// <summary>オーバーレイが入力を受け取る方法を取得または設定します。</summary>
     public VROverlayInputMethod Method
     {
         get
@@ -277,9 +277,9 @@ public sealed class OverlayInput(ulong overlayHandle)
         set => OpenVR.Overlay.SetOverlayInputMethod(overlayHandle, value).ThrowIfError();
     }
 
-    /// <summary>Sets the coordinate range of mouse events delivered to the overlay (typically the texture size in pixels).</summary>
-    /// <param name="width">The maximum x coordinate.</param>
-    /// <param name="height">The maximum y coordinate.</param>
+    /// <summary>オーバーレイに届くポインターイベント(OpenVR のマウスイベント)の座標範囲を設定します。通常はテクスチャのピクセルサイズを指定します。</summary>
+    /// <param name="width">X 座標の最大値。</param>
+    /// <param name="height">Y 座標の最大値。</param>
     public void SetMouseScale(float width, float height)
     {
         var scale = new HmdVector2_t { v0 = width, v1 = height };
@@ -287,16 +287,16 @@ public sealed class OverlayInput(ulong overlayHandle)
     }
 }
 
-/// <summary>Describes where a ray intersected an overlay.</summary>
-/// <param name="UV">The normalized texture coordinate at the hit point.</param>
-/// <param name="Normal">The surface normal at the hit point.</param>
-/// <param name="Point">The hit point in tracking-space coordinates.</param>
-/// <param name="Distance">The distance from the ray origin to the hit point.</param>
+/// <summary>レイがオーバーレイと交差した位置の情報を表します。</summary>
+/// <param name="UV">交差点の正規化テクスチャ座標。</param>
+/// <param name="Normal">交差点での面の法線。</param>
+/// <param name="Point">トラッキング空間の座標で表した交差点。</param>
+/// <param name="Distance">レイの始点から交差点までの距離。</param>
 public readonly record struct OverlayHit(Vector2 UV, Vector3 Normal, Vector3 Point, float Distance)
 {
-    /// <summary>Converts OpenVR intersection results to an <see cref="OverlayHit"/>.</summary>
-    /// <param name="result">The native OpenVR intersection results.</param>
-    /// <returns>The converted overlay hit.</returns>
+    /// <summary>OpenVR の交差判定結果を <see cref="OverlayHit"/> に変換します。</summary>
+    /// <param name="result">OpenVR のネイティブな交差判定結果。</param>
+    /// <returns>変換後の交差情報。</returns>
     public static OverlayHit FromVROverlayIntersectionResults(
         VROverlayIntersectionResults_t result
     ) =>
@@ -309,18 +309,18 @@ public readonly record struct OverlayHit(Vector2 UV, Vector3 Normal, Vector3 Poi
         };
 }
 
-/// <summary>Defines a ray used to test an overlay intersection.</summary>
-/// <param name="Origin">The ray origin in tracking-space coordinates.</param>
-/// <param name="Direction">The ray direction.</param>
-/// <param name="TrackingOrigin">The tracking universe in which the ray is expressed.</param>
+/// <summary>オーバーレイとの交差判定に使うレイを定義します。</summary>
+/// <param name="Origin">トラッキング空間の座標で表したレイの始点。</param>
+/// <param name="Direction">レイの方向。</param>
+/// <param name="TrackingOrigin">レイの座標の基準となるトラッキング空間。</param>
 public readonly record struct IntersectionParams(
     Vector3 Origin,
     Vector3 Direction,
     ETrackingUniverseOrigin TrackingOrigin
 )
 {
-    /// <summary>Converts these values to OpenVR intersection parameters.</summary>
-    /// <returns>The converted native OpenVR parameters.</returns>
+    /// <summary>この値を OpenVR の交差判定パラメーターに変換します。</summary>
+    /// <returns>変換後の OpenVR のネイティブパラメーター。</returns>
     public VROverlayIntersectionParams_t ToVROverlayIntersectionParams() =>
         new()
         {
@@ -340,13 +340,13 @@ public readonly record struct IntersectionParams(
         };
 }
 
-/// <summary>Tests rays against an overlay surface.</summary>
-/// <param name="overlayHandle">The overlay handle to test.</param>
+/// <summary>レイとオーバーレイの面との交差を判定します。</summary>
+/// <param name="overlayHandle">交差判定の対象となるオーバーレイハンドル。</param>
 public sealed class OverlayIntersection(ulong overlayHandle)
 {
-    /// <summary>Computes the nearest intersection between a ray and the overlay.</summary>
-    /// <param name="intersectionParams">The origin, direction, and tracking universe of the ray.</param>
-    /// <returns>The hit information, or <see langword="null"/> when the ray misses.</returns>
+    /// <summary>レイとオーバーレイの最も近い交差点を計算します。</summary>
+    /// <param name="intersectionParams">レイの始点、方向、基準となるトラッキング空間。</param>
+    /// <returns>交差情報。レイがヒットしない場合は <see langword="null"/>。</returns>
     public OverlayHit? TryIntersect(IntersectionParams intersectionParams)
     {
         var param = intersectionParams.ToVROverlayIntersectionParams();
