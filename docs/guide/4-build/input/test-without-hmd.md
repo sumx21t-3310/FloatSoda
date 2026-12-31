@@ -10,7 +10,7 @@
 | :-- | :-- | :-- |
 | 方法1: デスクトップの窓に出す | 画面をモニターで見る。マウスで押す | 起動と接続が要る |
 | 方法2: 画像にして比べる | ウィジェットのある時点の見た目を PNG にして、保存した画像を開いて見る。動きと操作は確かめられない | 要らない |
-| 方法3: コードから操作と時間を進めて確かめる | `WidgetTester` で仮想の 800 × 600 画面へマウントし、座標指定のタップ・ホバー・押下中の離脱とテスト時計の進行をコードで検証する | 要らない |
+| 方法3: コードから操作と時間を進めて確かめる | `WidgetTester` で仮想の 800 × 600 画面へマウントし、`Finder` や座標指定のタップ・ホバー・押下中の離脱とテスト時計の進行をコードで検証する | 要らない |
 
 どの方法も、HMD の中で動くことの確認の代わりにはなりません。最後は HMD で確かめます。
 
@@ -117,7 +117,7 @@ using var bitmap = renderer.Render(imageRoot, new SKSizeI(400, 300));
 
 ### ポインターを操作して結果を確かめる
 
-`PumpWidget` でウィジェットをマウントしたあと、`TapAt`、`MoveTo`、`StartGesture` にオーバーレイ左上を原点とするピクセル座標（`Offset`）を渡して入力を流します。ポインター操作はフレームを進めないため、`OnTap` や `OnPointerEnter` の中で `SetState` した結果をツリーへ反映するには、続けて `await tester.Pump()` を呼びます。
+`PumpWidget` でウィジェットをマウントしたあと、`Tap` に `Finder` を渡して要素の中心をタップするか、`TapAt`、`MoveTo`、`StartGesture` にオーバーレイ左上を原点とするピクセル座標（`Offset`）を渡して入力を流します。要素のグローバル座標を調べたいときは、`GetCenter` と `GetTopLeft` を使います。`Transform`、`RotatedBox`、`FittedBox` で回転や拡大縮小がかかった要素でも、変換後の位置を計算してタップします。ポインター操作はフレームを進めないため、`OnTap` や `OnPointerEnter` の中で `SetState` した結果をツリーへ反映するには、続けて `await tester.Pump()` を呼びます。
 
 ```csharp
 using FloatSoda.Geometry;
@@ -127,12 +127,19 @@ using FloatSoda.Widgets;
 using var tester = new WidgetTester();
 await tester.PumpWidget(root);
 
-// 座標 (10, 10) をタップし、1フレーム進めて表示の更新を反映する
-await tester.TapAt(new Offset(10, 10));
+// Finder で要素を探して中心をタップし、1フレーム進めて表示の更新を反映する
+await tester.Tap(tester.Find.Text("count 0"));
 await tester.Pump();
 
-// 更新後のツリーから Text を探して内容を確かめる
-Text label = tester.Widget<Text>(tester.Find.Text("tapped 1"));
+// 更新後のツリーから Text を探して内容と位置を確かめる
+var labelFinder = tester.Find.Text("count 1");
+Text label = tester.Widget<Text>(labelFinder);
+Offset topLeft = tester.GetTopLeft(labelFinder);
+Offset center = tester.GetCenter(labelFinder);
+
+// 座標を直接指定してタップすることもできる
+await tester.TapAt(new Offset(10, 10));
+await tester.Pump();
 ```
 
 ボタンを押さずにホバーだけ動かしたいときは `MoveTo` を使います。押したままドラッグしたり、押下中にレーザーがオーバーレイの枠外へ抜ける挙動（`Cancel` と `Exit` の発火）を確かめたりするときは、`StartGesture` が返す `TestPointer` を使います。
@@ -153,9 +160,9 @@ await tester.Pump();
 
 ポインター操作には次の制約があります。
 
-- ポインターは1本だけのため、`StartGesture` で作った `TestPointer` を `Up()` か `Leave()` で終えるまで、`TapAt`、`MoveTo`、`StartGesture` を呼ぶと `InvalidOperationException` になること
+- ポインターは1本だけのため、`StartGesture` で作った `TestPointer` を `Up()` か `Leave()` で終えるまで、`Tap`、`TapAt`、`MoveTo`、`StartGesture` を呼ぶと `InvalidOperationException` になること
 - 操作を終えた `TestPointer` に再び `MoveTo`、`Up`、`Leave` を呼ぶと `InvalidOperationException` になること
-- 現在は座標指定（`Offset`）のみ対応しており、`Finder` から要素の位置を求めてタップする操作は未実装であること（追跡: #239、#241）
+- `Tap(Finder)`、`GetCenter(Finder)`、`GetTopLeft(Finder)` は、一致が0件または2件以上のとき、もしくは一致した要素に対応する `RenderBox` がないときに `WidgetAssertionException` になること
 
 ### テスト時計でアニメーションを進める
 

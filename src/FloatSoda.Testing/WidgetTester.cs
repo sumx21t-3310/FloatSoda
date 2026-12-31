@@ -1,3 +1,4 @@
+using System.Numerics;
 using FloatSoda.Core;
 using FloatSoda.Engine.Abstractions.Input;
 using FloatSoda.Geometry;
@@ -250,6 +251,119 @@ public sealed class WidgetTester : IDisposable
         );
 
         return Task.FromResult(count);
+    }
+
+    /// <summary>
+    /// <paramref name="finder"/>に一致した要素の中心をタップします。
+    /// Flutterの<c>tap</c>に相当します。
+    /// </summary>
+    /// <param name="finder">タップする要素を探すFinder。<see langword="null"/>は指定できません。</param>
+    /// <returns>イベントの配送が終わると完了するタスク。現在の実装では、完了済みのタスクを返します。</returns>
+    /// <exception cref="ArgumentNullException"><paramref name="finder"/>が<see langword="null"/>のとき。</exception>
+    /// <exception cref="ObjectDisposedException"><see cref="Dispose"/>のあとに呼んだとき。</exception>
+    /// <exception cref="InvalidOperationException"><see cref="StartGesture"/>で作ったポインターの操作が終わっていないとき。</exception>
+    /// <exception cref="WidgetAssertionException">
+    /// 一致が0件、または2件以上のとき。一致した要素に対応する<see cref="RenderBox"/>がないときも投げます。
+    /// </exception>
+    /// <remarks>
+    /// <para>
+    /// <see cref="GetCenter(Finder)"/>で要素の中心のグローバル座標を求め、<see cref="TapAt(Offset)"/>へ委譲します。
+    /// <c>Transform</c>、<c>RotatedBox</c>、<c>FittedBox</c>などの座標変換を挟んだ要素でも、変換後の位置をタップします。
+    /// </para>
+    /// <para>
+    /// フレームは回しません。<c>OnTap</c>の中の<c>SetState</c>を画面に反映するには、続けて<see cref="Pump()"/>を呼んでください。
+    /// </para>
+    /// </remarks>
+    /// <seealso cref="GetCenter(Finder)"/>
+    /// <seealso cref="TapAt(Offset)"/>
+    public Task Tap(Finder finder)
+    {
+        ArgumentNullException.ThrowIfNull(finder);
+        ThrowIfGestureInProgress(nameof(Tap));
+        return TapAt(GetCenter(finder));
+    }
+
+    /// <summary>
+    /// <paramref name="finder"/>に一致した要素の中心のグローバル座標を返します。
+    /// Flutterの<c>getCenter</c>に相当します。
+    /// </summary>
+    /// <param name="finder">位置を調べる要素を探すFinder。<see langword="null"/>は指定できません。</param>
+    /// <returns>要素のローカル中心をオーバーレイのグローバル座標（ピクセル、原点は左上）へ変換した位置。</returns>
+    /// <exception cref="ArgumentNullException"><paramref name="finder"/>が<see langword="null"/>のとき。</exception>
+    /// <exception cref="ObjectDisposedException"><see cref="Dispose"/>のあとに呼んだとき。</exception>
+    /// <exception cref="WidgetAssertionException">
+    /// 一致が0件、または2件以上のとき。一致した要素に対応する<see cref="RenderBox"/>がないときも投げます。
+    /// </exception>
+    /// <remarks>呼んだ時点のツリーで<see cref="Finder.Evaluate"/>を1回実行します。ツリーやDirty状態は変更しません。</remarks>
+    /// <seealso cref="GetTopLeft(Finder)"/>
+    /// <seealso cref="Tap(Finder)"/>
+    public Offset GetCenter(Finder finder) =>
+        GetElementPoint(finder, size => new Vector2(size.Width / 2f, size.Height / 2f));
+
+    /// <summary>
+    /// <paramref name="finder"/>に一致した要素の左上のグローバル座標を返します。
+    /// Flutterの<c>getTopLeft</c>に相当します。
+    /// </summary>
+    /// <param name="finder">位置を調べる要素を探すFinder。<see langword="null"/>は指定できません。</param>
+    /// <returns>要素のローカル原点（0, 0）をオーバーレイのグローバル座標（ピクセル、原点は左上）へ変換した位置。</returns>
+    /// <exception cref="ArgumentNullException"><paramref name="finder"/>が<see langword="null"/>のとき。</exception>
+    /// <exception cref="ObjectDisposedException"><see cref="Dispose"/>のあとに呼んだとき。</exception>
+    /// <exception cref="WidgetAssertionException">
+    /// 一致が0件、または2件以上のとき。一致した要素に対応する<see cref="RenderBox"/>がないときも投げます。
+    /// </exception>
+    /// <remarks>呼んだ時点のツリーで<see cref="Finder.Evaluate"/>を1回実行します。ツリーやDirty状態は変更しません。</remarks>
+    /// <seealso cref="GetCenter(Finder)"/>
+    public Offset GetTopLeft(Finder finder) => GetElementPoint(finder, _ => Vector2.Zero);
+
+    /// <summary>
+    /// <paramref name="finder"/>に一致したただ1つの<see cref="RenderBox"/>について、指定したローカル点をグローバル座標へ変換して返します。
+    /// </summary>
+    /// <param name="finder">要素を探すFinder。</param>
+    /// <param name="sizeToPoint">要素のサイズからローカル座標を求める変換。</param>
+    /// <returns>変換後のグローバル座標。</returns>
+    private Offset GetElementPoint(Finder finder, Func<SKSize, Vector2> sizeToPoint)
+    {
+        ArgumentNullException.ThrowIfNull(finder);
+        ObjectDisposedException.ThrowIf(_disposed, this);
+
+        var elements = finder.Evaluate().ToList();
+
+        if (elements.Count == 0)
+        {
+            throw new WidgetAssertionException(
+                typeof(Widget),
+                $"{finder.Description} が見つかりませんでした。"
+            );
+        }
+
+        if (elements.Count > 1)
+        {
+            throw new WidgetAssertionException(
+                typeof(Widget),
+                $"{finder.Description} が{elements.Count}件見つかりました。1件に絞り込んでください。"
+            );
+        }
+
+        var renderObject = elements[0].RenderObject;
+        if (renderObject is null)
+        {
+            throw new WidgetAssertionException(
+                typeof(Widget),
+                $"{finder.Description} に対応する RenderObject がありません。"
+            );
+        }
+
+        if (renderObject is not RenderBox box)
+        {
+            throw new WidgetAssertionException(
+                typeof(Widget),
+                $"{finder.Description} に対応する RenderObject は {renderObject.GetType().Name} で、RenderBox ではありません。"
+            );
+        }
+
+        var transform = box.GetTransformTo(null);
+        var global = Vector2.Transform(sizeToPoint(box.Size), transform);
+        return new Offset(global.X, global.Y);
     }
 
     /// <summary>
