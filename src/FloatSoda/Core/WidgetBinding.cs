@@ -89,6 +89,12 @@ public class WidgetBinding : IFrameScheduler, IHitTestTarget, IGestureBinding
 
     private readonly Dictionary<int, Action<TimeSpan>> _transientCallbacks = [];
 
+    /// <summary>フレームコールバックの発火中に取り消されたコールバック識別子の集合。</summary>
+    private readonly HashSet<int> _removedFrameCallbackIds = [];
+
+    /// <summary><see cref="HandleFrameCallbacks"/>でコールバックを発火している最中かどうか。</summary>
+    private bool _handlingFrameCallbacks;
+
     private readonly Dictionary<int, HitTestResult> _hitTests = [];
 
     private readonly PointerHoverTracker _pointerHoverTracker = new();
@@ -245,17 +251,53 @@ public class WidgetBinding : IFrameScheduler, IHitTestTarget, IGestureBinding
         if (!Initialized)
             return;
         FlushPointerEvents();
-        _hasScheduledFrame = false;
-        var callbacks = _transientCallbacks.Values.ToList();
-        _transientCallbacks.Clear();
-
-        foreach (var callback in callbacks)
-        {
-            callback(elapsedTime);
-        }
-
+        HandleFrameCallbacks(elapsedTime);
         DrawFrame();
     }
+
+    /// <summary>
+    /// 登録済みの一時コールバックを、指定した時刻で1回ずつ発火します。
+    /// <see cref="BeginFrame"/>と、ウィンドウを持たないテストハーネスが使います。
+    /// </summary>
+    /// <param name="elapsedTime">コールバックへ渡す、単調に増える経過時間。</param>
+    /// <remarks>
+    /// 発火の前に登録済みのコールバックを写し取り、登録を空にします。
+    /// 発火中に登録されたコールバックは、このフレームでは発火せず、次の呼び出しで発火します。
+    /// 発火中に<see cref="CancelFrameCallback"/>で取り消されたコールバックは、このフレームでも発火しません。
+    /// </remarks>
+    internal void HandleFrameCallbacks(TimeSpan elapsedTime)
+    {
+        _hasScheduledFrame = false;
+        var callbacks = _transientCallbacks.ToList();
+        _transientCallbacks.Clear();
+        _removedFrameCallbackIds.Clear();
+        _handlingFrameCallbacks = true;
+
+        try
+        {
+            foreach (var (id, callback) in callbacks)
+            {
+                if (!_removedFrameCallbackIds.Contains(id))
+                {
+                    callback(elapsedTime);
+                }
+            }
+        }
+        finally
+        {
+            _handlingFrameCallbacks = false;
+            _removedFrameCallbackIds.Clear();
+        }
+    }
+
+    /// <summary>まだ発火していない一時コールバックの件数を取得します。</summary>
+    internal int PendingFrameCallbackCount => _transientCallbacks.Count;
+
+    /// <summary>再構築を予約されたまま、まだ再構築していないElementがあるかを取得します。</summary>
+    internal bool HasDirtyElements => BuildOwner.HasDirtyElements;
+
+    /// <summary>キューに積まれたまま、まだ処理していない継続Taskがあるかを取得します。</summary>
+    internal bool HasPendingTasks => BuildOwner.HasPendingTasks;
 
     /// <inheritdoc />
     public int ScheduleFrameCallback(Action<TimeSpan> callback)
@@ -269,7 +311,14 @@ public class WidgetBinding : IFrameScheduler, IHitTestTarget, IGestureBinding
     }
 
     /// <inheritdoc />
-    public void CancelFrameCallback(int id) => _transientCallbacks.Remove(id);
+    public void CancelFrameCallback(int id)
+    {
+        _transientCallbacks.Remove(id);
+        if (_handlingFrameCallbacks)
+        {
+            _removedFrameCallbackIds.Add(id);
+        }
+    }
 
     /// <summary>次のフレーム処理が必要であることを記録します。</summary>
     /// <remarks>同一フレーム内で複数回呼び出しても予約状態は1件にまとめられ、<see cref="BeginFrame"/>の開始時に解除されます。</remarks>

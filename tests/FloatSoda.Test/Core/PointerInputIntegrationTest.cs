@@ -3,6 +3,7 @@ using FloatSoda.Engine.Abstractions.Input;
 using FloatSoda.Geometry;
 using FloatSoda.Gesture;
 using FloatSoda.RenderObjects;
+using FloatSoda.Testing;
 using FloatSoda.Widgets.Gesture;
 using FloatSoda.Widgets.Layout;
 
@@ -10,15 +11,6 @@ namespace FloatSoda.Test.Core;
 
 public class PointerInputIntegrationTest
 {
-    private sealed class FakeRawPointerSource : IRawPointerSource
-    {
-        public event Action<RawPointerEvent>? OnPointerEvent;
-
-        public void Raise(RawPointerEvent rawEvent) => OnPointerEvent?.Invoke(rawEvent);
-
-        public void Dispose() { }
-    }
-
     [Fact]
     public void LeaveWhilePressed_DispatchesCancelAndExit_ThenNextTapStillWorks()
     {

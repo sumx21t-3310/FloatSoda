@@ -2,23 +2,24 @@
 
 # HMD を被らずに確かめる
 
-## どちらの方法を使うか
+## どの方法を使うか
 
-見た目を確かめるために HMD を被る回数は、デスクトップの窓に出す方法か、画像にして見る方法で減らせます。窓に出す方法は、画面をモニターで見ながらマウスで操作でき、マウスの操作に対する動きも確かめられます。画像にする方法は、ウィジェットを PNG ファイルに書き出すので、SteamVR も HMD も要りません。ただし、書き出すのは描画を1回実行した時点の見た目だけで、動きや操作は確かめられません。
+見た目や動きを確かめるために HMD を被る回数は、デスクトップの窓に出す方法、画像にして見る方法、コードから操作と時間を進めて確かめる方法の3つで減らせます。窓に出す方法は、画面をモニターで見ながらマウスで操作でき、マウスの操作に対する動きも確かめられます。画像にする方法は、ウィジェットを PNG ファイルに書き出すので、SteamVR も HMD も要りません。コードから確かめる方法も SteamVR と HMD が要らず、`WidgetTester` でタップやホバー、アニメーションの進行を自動で検証できます。
 
 | 方法 | できること | SteamVR と HMD |
 | :-- | :-- | :-- |
 | 方法1: デスクトップの窓に出す | 画面をモニターで見る。マウスで押す | 起動と接続が要る |
 | 方法2: 画像にして比べる | ウィジェットのある時点の見た目を PNG にして、保存した画像を開いて見る。動きと操作は確かめられない | 要らない |
+| 方法3: コードから操作と時間を進めて確かめる | `WidgetTester` で仮想の 800 × 600 画面へマウントし、座標指定のタップ・ホバー・押下中の離脱とテスト時計の進行をコードで検証する | 要らない |
 
-どちらの方法も、HMD の中で動くことの確認の代わりにはなりません。最後は HMD で確かめます。
+どの方法も、HMD の中で動くことの確認の代わりにはなりません。最後は HMD で確かめます。
 
 ## 前提条件
 
 - 方法1: `DashboardWindow` で出している起動のコードがあること
 - 方法1: SteamVR を起動し、HMD を接続していること
-- 方法2: テストしたいウィジェットがあること
-- 方法2: プロジェクトに `FloatSoda.Testing` パッケージを足していること
+- 方法2・方法3: テストしたいウィジェットがあること
+- 方法2・方法3: プロジェクトに `FloatSoda.Testing` パッケージを足していること
 
 <!-- ※要確認: `FloatSoda.Testing` の取得元(NuGet での公開の有無)と導入コマンド。src/FloatSoda.Testing/FloatSoda.Testing.csproj に PackageId はあるが、NuGet で公開されているかは確かめていない -->
 
@@ -110,9 +111,92 @@ using var bitmap = renderer.Render(imageRoot, new SKSizeI(400, 300));
 
 </details>
 
+## 方法3: コードから操作と時間を進めて確かめる
+
+`WidgetTester` を使うと、SteamVR も HMD も起動せずに、800 × 600 ピクセルの仮想画面へウィジェットをマウントし、ポインター操作とテスト時計の進行をコードから検証できます。特定のテストフレームワークには依存しないため、xUnit や通常のコンソールアプリからそのまま呼べます。使い終えたら `using` で `Dispose` し、ツリー内の `State` を破棄してください。
+
+### ポインターを操作して結果を確かめる
+
+`PumpWidget` でウィジェットをマウントしたあと、`TapAt`、`MoveTo`、`StartGesture` にオーバーレイ左上を原点とするピクセル座標（`Offset`）を渡して入力を流します。ポインター操作はフレームを進めないため、`OnTap` や `OnPointerEnter` の中で `SetState` した結果をツリーへ反映するには、続けて `await tester.Pump()` を呼びます。
+
+```csharp
+using FloatSoda.Geometry;
+using FloatSoda.Testing;
+using FloatSoda.Widgets;
+
+using var tester = new WidgetTester();
+await tester.PumpWidget(root);
+
+// 座標 (10, 10) をタップし、1フレーム進めて表示の更新を反映する
+await tester.TapAt(new Offset(10, 10));
+await tester.Pump();
+
+// 更新後のツリーから Text を探して内容を確かめる
+Text label = tester.Widget<Text>(tester.Find.Text("tapped 1"));
+```
+
+ボタンを押さずにホバーだけ動かしたいときは `MoveTo` を使います。押したままドラッグしたり、押下中にレーザーがオーバーレイの枠外へ抜ける挙動（`Cancel` と `Exit` の発火）を確かめたりするときは、`StartGesture` が返す `TestPointer` を使います。
+
+```csharp
+// ホバーを動かして PointerRegion の Enter / Exit を確かめる
+await tester.MoveTo(new Offset(10, 10));
+await tester.MoveTo(new Offset(300, 300));
+
+// 押したまま動かし、枠外へ抜けたときの Cancel / Exit を確かめる
+var pointer = await tester.StartGesture(new Offset(10, 10));
+await pointer.MoveTo(new Offset(20, 20));
+await pointer.Leave(new Offset(150, 150));
+await tester.Pump();
+```
+
+押下をそのまま離したいときは、`Leave` の代わりに `await pointer.Up()` を呼びます。
+
+ポインター操作には次の制約があります。
+
+- ポインターは1本だけのため、`StartGesture` で作った `TestPointer` を `Up()` か `Leave()` で終えるまで、`TapAt`、`MoveTo`、`StartGesture` を呼ぶと `InvalidOperationException` になること
+- 操作を終えた `TestPointer` に再び `MoveTo`、`Up`、`Leave` を呼ぶと `InvalidOperationException` になること
+- 現在は座標指定（`Offset`）のみ対応しており、`Finder` から要素の位置を求めてタップする操作は未実装であること（追跡: #239、#241）
+
+### テスト時計でアニメーションを進める
+
+`WidgetTester` は、実時間と切り離されたテスト時計（`tester.Clock`、初期値 `TimeSpan.Zero`）を持っています。時計の進め方は、確かめたい対象に合わせて2つから選びます。
+
+| メソッド | 使いどころ | 終了条件 |
+| :-- | :-- | :-- |
+| `Pump(TimeSpan duration)` | アニメーションの途中経過を確かめるとき、または繰り返し続けるアニメーションを進めるとき | `duration` だけ時計を進めて1フレーム回して終わる |
+| `PumpUntilSettled(TimeSpan step, TimeSpan timeout)` | 有限時間で終わるアニメーションや再構築が、最後まで落ち着いた状態を確かめるとき | 未発火のフレームコールバック、再構築待ちの Element、未処理の継続タスクがなくなるまで `step` ずつ進める |
+
+```csharp
+using var tester = new WidgetTester();
+await tester.PumpWidget(animatedRoot);
+
+// 500ms 進めて途中経過を確かめる
+await tester.Pump(TimeSpan.FromMilliseconds(500));
+
+// 残りが終わるまで 100ms 刻みで進める（上限 10 秒）
+int frames = await tester.PumpUntilSettled(
+    TimeSpan.FromMilliseconds(100),
+    TimeSpan.FromSeconds(10)
+);
+```
+
+テスト時計を使うときは、次の条件に注意してください。
+
+- `PumpWidget` を呼ぶ前に `Pump` または `PumpUntilSettled` を呼ぶと `InvalidOperationException` になること
+- 繰り返し続けるアニメーションや止まらない `Ticker` がある状態で `PumpUntilSettled` を呼ぶと、`timeout` を超えて `WidgetAssertionException` になること（この場合は `Pump(TimeSpan)` で必要な時間だけ進めること）
+
+**できた?** テストを実行し、タップ後の表示変化や、指定時刻でのアニメーションの状態が想定どおりになっていれば、方法3は完了です。
+
+<details>
+<summary>できなかったら</summary>
+
+タップ後に表示が変わらないときは、操作のあとに `await tester.Pump()` を呼んでいるかと、指定した `Offset` が部品の領域内かを確かめます。反応しない原因の切り分けは[反応しないときに切り分ける](../../5-troubleshoot/not-responding.md)にあります。
+
+</details>
+
 ## 結果を確かめる
 
-窓または画像で、次の3点を見ます。
+窓または画像では、次の3点を見ます。コードで確かめる場合は、表示内容の変化やコールバックの発火を `tester.Find` とアサーションで確認します。
 
 - 配置: 部品が思った場所に、思った大きさで並んでいる
 - 色: 背景と文字の色が指定どおりに出ている
@@ -122,4 +206,4 @@ HMD の中で最後に確かめる項目は、押せるかどうかと、実寸�
 
 ## うまくいかないとき
 
-窓が出ない、または起動で例外が出るときは、[エラーを読んで直す](../../5-troubleshoot/read-errors.md)で原因を切り分けます。
+窓が出ない、または起動やテストの実行で例外が出るときは、[エラーを読んで直す](../../5-troubleshoot/read-errors.md)で原因を切り分けます。

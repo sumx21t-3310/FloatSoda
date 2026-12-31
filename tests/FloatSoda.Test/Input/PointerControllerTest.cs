@@ -1,19 +1,11 @@
 using FloatSoda.Engine.Abstractions.Input;
 using FloatSoda.Geometry;
+using FloatSoda.Testing;
 
 namespace FloatSoda.Test.Input;
 
 public class PointerControllerTest
 {
-    private sealed class FakeRawPointerSource : IRawPointerSource
-    {
-        public event Action<RawPointerEvent>? OnPointerEvent;
-
-        public void Raise(RawPointerEvent rawEvent) => OnPointerEvent?.Invoke(rawEvent);
-
-        public void Dispose() { }
-    }
-
     private static (
         FakeRawPointerSource Source,
         PointerController Controller,

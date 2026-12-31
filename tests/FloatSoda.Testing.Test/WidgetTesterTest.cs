@@ -7,7 +7,7 @@ namespace FloatSoda.Testing.Test;
 /// <summary>
 /// flutter_test の <c>widget_tester_test.dart</c> / <c>controller_test.dart</c> のうち、
 /// pumpWidget・pump・widget&lt;T&gt; に当たる範囲を移植したテスト。
-/// ポインタ入力・pumpAndSettle・テスト時計は #239 の対象。
+/// ポインタ入力は WidgetTesterPointerTest、テスト時計と pumpAndSettle は WidgetTesterClockTest にある。
 /// </summary>
 public class WidgetTesterTest
 {

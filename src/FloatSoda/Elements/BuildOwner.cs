@@ -58,6 +58,12 @@ public class BuildOwner
     private bool? _dirtyElementsNeedsRestoring;
     private bool _scheduledFlushDirtyElements;
 
+    /// <summary>再構築を予約されたまま、まだ<see cref="BuildScope"/>で処理していないElementがあるかを取得します。</summary>
+    internal bool HasDirtyElements => _dirtyElements.Count > 0;
+
+    /// <summary>キューに積まれたまま、まだ<see cref="BuildScope"/>で処理していない継続Taskがあるかを取得します。</summary>
+    internal bool HasPendingTasks => _taskScheduler.HasPendingTasks;
+
     /// <summary>
     /// 指定したElementを次のビルドスコープで再構築する対象として登録します。
     /// </summary>
@@ -153,6 +159,9 @@ public class BuildOwner
     private sealed class BuildTaskScheduler(Action onTaskScheduled) : TaskScheduler
     {
         private readonly ConcurrentQueue<Task> _tasks = new();
+
+        /// <summary>キューに未処理のTaskが残っているかを取得します。</summary>
+        public bool HasPendingTasks => !_tasks.IsEmpty;
 
         protected override void QueueTask(Task task)
         {
