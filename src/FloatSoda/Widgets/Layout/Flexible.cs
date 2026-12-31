@@ -1,3 +1,4 @@
+using FloatSoda.Exceptions.Resources;
 using FloatSoda.Geometrics;
 using FloatSoda.RenderObjects.Layout;
 
@@ -20,7 +21,7 @@ public sealed record Flexible : ParentDataWidget<FlexParentData>
                 throw new ArgumentOutOfRangeException(
                     nameof(Flex),
                     value,
-                    "Flex には 1 以上の整数を指定してください。"
+                    ExceptionMessages.Flex_NonPositiveFlex
                 );
             }
 
@@ -39,7 +40,7 @@ public sealed record Flexible : ParentDataWidget<FlexParentData>
                 throw new ArgumentOutOfRangeException(
                     nameof(Fit),
                     value,
-                    "定義済みの FlexFit を指定してください。"
+                    ExceptionMessages.FlexFit_Undefined
                 );
             }
 

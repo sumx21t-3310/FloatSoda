@@ -1,4 +1,5 @@
 using FloatSoda.Core.Providers;
+using FloatSoda.Exceptions.Resources;
 using FloatSoda.Geometrics;
 using RichTextKitStyle = Topten.RichTextKit.Style;
 
@@ -41,7 +42,7 @@ public sealed record TextStyle
                 throw new ArgumentOutOfRangeException(
                     nameof(FontSize),
                     value,
-                    "フォントサイズは0より大きい有限値で指定してください。"
+                    ExceptionMessages.TextStyle_InvalidFontSize
                 );
             }
 
@@ -70,7 +71,7 @@ public sealed record TextStyle
                 throw new ArgumentOutOfRangeException(
                     nameof(FontWeight),
                     value,
-                    "フォントの太さは1から1000までで指定してください。"
+                    ExceptionMessages.TextStyle_InvalidFontWeight
                 );
             }
 

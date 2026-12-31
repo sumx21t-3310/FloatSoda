@@ -1,3 +1,4 @@
+using FloatSoda.Exceptions.Resources;
 using FloatSoda.Geometrics;
 using FloatSoda.Geometry;
 using FloatSoda.Gesture;
@@ -189,7 +190,7 @@ public sealed class RenderConstraintsTransformBox : RenderProxyBox
         )
         {
             throw new ArgumentException(
-                "制約変換の戻り値は、0以上の有限な最小値と、それ以上の最大値または正の無限大を持つ必要があります。",
+                ExceptionMessages.ConstraintsTransformBox_InvalidConstraints,
                 parameterName
             );
         }
@@ -202,7 +203,7 @@ public sealed class RenderConstraintsTransformBox : RenderProxyBox
             throw new ArgumentOutOfRangeException(
                 nameof(alignment),
                 alignment,
-                "配置値には有限値を指定してください。"
+                ExceptionMessages.Alignment_NotFinite
             );
         }
     }
@@ -214,7 +215,7 @@ public sealed class RenderConstraintsTransformBox : RenderProxyBox
             throw new ArgumentOutOfRangeException(
                 nameof(clipBehavior),
                 clipBehavior,
-                "定義済みのクリップ方法を指定してください。"
+                ExceptionMessages.ClipBehavior_Undefined
             );
         }
     }

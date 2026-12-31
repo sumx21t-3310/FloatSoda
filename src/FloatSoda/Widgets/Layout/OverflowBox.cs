@@ -1,3 +1,4 @@
+using FloatSoda.Exceptions.Resources;
 using FloatSoda.Geometrics;
 using FloatSoda.RenderObjects.Layout;
 
@@ -83,7 +84,7 @@ public sealed record OverflowBox : SingleChildRenderObjectWidget<RenderConstrain
                 throw new ArgumentOutOfRangeException(
                     nameof(value),
                     value,
-                    "定義済みのOverflowBoxFitを指定してください。"
+                    ExceptionMessages.OverflowBoxFit_Undefined
                 );
             }
 

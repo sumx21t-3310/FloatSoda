@@ -1,3 +1,4 @@
+using FloatSoda.Exceptions.Resources;
 using FloatSoda.Geometry;
 using FloatSoda.Gesture;
 
@@ -17,7 +18,7 @@ public class RenderIndexedStack : RenderStack
                 throw new ArgumentOutOfRangeException(
                     nameof(Index),
                     value,
-                    "Indexには0以上の位置またはnullを指定してください。"
+                    ExceptionMessages.IndexedStack_NegativeIndex
                 );
             }
 
@@ -70,7 +71,7 @@ public class RenderIndexedStack : RenderStack
             throw new ArgumentOutOfRangeException(
                 nameof(Index),
                 Index,
-                "IndexにはChildren内の位置またはnullを指定してください。"
+                ExceptionMessages.IndexedStack_IndexOutOfRange
             );
         }
     }

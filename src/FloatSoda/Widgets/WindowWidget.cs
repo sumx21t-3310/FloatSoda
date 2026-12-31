@@ -1,6 +1,7 @@
 using System.Numerics;
 using FloatSoda.Core;
 using FloatSoda.Elements;
+using FloatSoda.Exceptions.Resources;
 using FloatSoda.Geometry;
 using FloatSoda.OVR.Overlay;
 using SkiaSharp;
@@ -36,7 +37,7 @@ public abstract record WindowWidget : InheritedWidget
     /// </summary>
     public static WindowWidget Of(IBuildContext context) =>
         context.DependOnInheritedWidgetOfExactType<WindowWidget>()
-        ?? throw new InvalidOperationException("WindowWidgetが祖先に見つかりません。");
+        ?? throw new InvalidOperationException(ExceptionMessages.WindowWidget_NotFound);
 
     /// <summary>
     /// ウィンドウ設定が更新前から変化したかを判定します。
@@ -69,7 +70,7 @@ public abstract record OverlayWindow : WindowWidget
     /// </summary>
     public static new OverlayWindow Of(IBuildContext context) =>
         WindowWidget.Of(context) as OverlayWindow
-        ?? throw new InvalidOperationException("OverlayWindowが祖先に見つかりません。");
+        ?? throw new InvalidOperationException(ExceptionMessages.OverlayWindow_NotFound);
 
     /// <summary>
     /// テクスチャの物理密度（dots per meter）。オーバーレイの物理幅は
@@ -161,5 +162,5 @@ public record DesktopWindow : WindowWidget
     /// </summary>
     public static new DesktopWindow Of(IBuildContext context) =>
         WindowWidget.Of(context) as DesktopWindow
-        ?? throw new InvalidOperationException("DesktopWindowが祖先に見つかりません。");
+        ?? throw new InvalidOperationException(ExceptionMessages.DesktopWindow_NotFound);
 }

@@ -1,3 +1,4 @@
+using FloatSoda.Exceptions.Resources;
 using FloatSoda.Geometrics;
 using SkiaSharp;
 
@@ -79,7 +80,7 @@ public sealed class RenderLimitedBox : RenderProxyBox
             throw new ArgumentOutOfRangeException(
                 parameterName,
                 value,
-                "最大寸法には0以上の有限値または正の無限大を指定してください。"
+                ExceptionMessages.LimitedBox_InvalidMaximum
             );
         }
     }

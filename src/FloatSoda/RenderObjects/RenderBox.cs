@@ -1,5 +1,6 @@
 using FloatSoda.Core;
 using FloatSoda.Engine.Abstractions.Input;
+using FloatSoda.Exceptions.Resources;
 using FloatSoda.Geometrics;
 using FloatSoda.Geometry;
 using FloatSoda.Gesture;
@@ -114,7 +115,7 @@ public abstract class RenderBox : RenderObject
             throw new ArgumentOutOfRangeException(
                 parameterName,
                 value,
-                "Intrinsic測定の入力には0以上の値または正の無限大を指定してください。"
+                ExceptionMessages.RenderBox_InvalidIntrinsicInput
             );
         }
 
@@ -158,16 +159,14 @@ public abstract class RenderBox : RenderObject
         )
         {
             throw new ArgumentException(
-                "Dry layoutの制約は正規化された非負の値である必要があります。",
+                ExceptionMessages.RenderBox_InvalidDryLayoutConstraints,
                 parameterName
             );
         }
     }
 
     private NotSupportedException CreateUnsupportedIntrinsicException() =>
-        new(
-            $"{GetType().Name} はintrinsic測定をサポートしていません。派生型でComputeDryLayoutまたはintrinsic計算メソッドを実装してください。"
-        );
+        new(ExceptionMessages.RenderBox_IntrinsicNotSupported(GetType().Name));
 
     /// <summary>指定したローカル座標がこのRenderBoxまたはその子にヒットするかを判定します。</summary>
     /// <param name="result">ヒットした対象を奥から手前の順に追加する結果。</param>

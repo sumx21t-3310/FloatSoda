@@ -1,4 +1,5 @@
 ﻿using FloatSoda.Core;
+using FloatSoda.Exceptions.Resources;
 using FloatSoda.Geometrics;
 using FloatSoda.Geometry;
 using FloatSoda.Gesture;
@@ -20,7 +21,7 @@ public class FlexParentData : BoxParentData
                 throw new ArgumentOutOfRangeException(
                     nameof(Flex),
                     value,
-                    "Flex には 0 以上の整数を指定してください。"
+                    ExceptionMessages.Flex_NegativeFlex
                 );
             }
 
@@ -39,7 +40,7 @@ public class FlexParentData : BoxParentData
                 throw new ArgumentOutOfRangeException(
                     nameof(Fit),
                     value,
-                    "定義済みの FlexFit を指定してください。"
+                    ExceptionMessages.FlexFit_Undefined
                 );
             }
 
@@ -519,16 +520,16 @@ public class RenderFlex : RenderBox, IHasMultiChildrenRenderObject
 
     private static FlexParentData GetParentData(RenderBox child) =>
         child.ParentData as FlexParentData
-        ?? throw new InvalidOperationException("RenderFlex の子には FlexParentData が必要です。");
+        ?? throw new InvalidOperationException(ExceptionMessages.Flex_MissingParentData);
 
     private void EnsureFiniteMainAxisForFlex(double maxMainSize, long totalFlex)
     {
         if (totalFlex > 0 && !double.IsFinite(maxMainSize))
         {
-            var axisName = Direction == Axis.Horizontal ? "幅" : "高さ";
             throw new InvalidOperationException(
-                $"RenderFlex は主軸の最大{axisName}が有限でない制約では flex 子をレイアウトできません。"
-                    + " Expanded/Flexible/Spacer を外すか、親から有限の主軸制約を与えてください。"
+                Direction == Axis.Horizontal
+                    ? ExceptionMessages.Flex_UnboundedWidth
+                    : ExceptionMessages.Flex_UnboundedHeight
             );
         }
     }

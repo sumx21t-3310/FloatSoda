@@ -1,4 +1,5 @@
 using System.Numerics;
+using FloatSoda.Exceptions.Resources;
 using FloatSoda.Geometrics;
 using FloatSoda.Geometry;
 using FloatSoda.Gesture;
@@ -83,7 +84,7 @@ public class RenderRotatedBox : RenderProxyBox
             3 => Matrix3x2.CreateRotation(3 * MathF.PI / 2)
                 * Matrix3x2.CreateTranslation(0, Size.Height),
             _ => throw new InvalidOperationException(
-                "QuarterTurnsは0から3へ正規化されている必要があります。"
+                ExceptionMessages.RotatedBox_QuarterTurnsNotNormalized
             ),
         };
 

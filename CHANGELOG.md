@@ -14,6 +14,7 @@
 ### Changed
 
 - NuGet パッケージの Project website(`PackageProjectUrl`)を、GitHub リポジトリからドキュメントサイト <https://docs.floatsoda.dev> へ変更。ソースのリンクは `RepositoryUrl` に残る(#387)
+- `FloatSoda` 本体の例外メッセージを、`CultureInfo.CurrentUICulture` が英語のとき英語で返すようにした。それ以外の言語では、これまでどおり日本語になる。例外の型と発生条件は変わらない(#363)
 
 ### Changed (Breaking)
 

@@ -1,5 +1,6 @@
 using System.Numerics;
 using FloatSoda.Elements;
+using FloatSoda.Exceptions.Resources;
 using FloatSoda.Geometrics;
 using FloatSoda.Painting;
 using FloatSoda.Widgets.Paint;
@@ -39,7 +40,7 @@ public record Container : StatelessWidget
                 throw new ArgumentOutOfRangeException(
                     nameof(value),
                     value,
-                    "配置値には有限値を指定してください。"
+                    ExceptionMessages.Alignment_NotFinite
                 );
             }
 
@@ -65,7 +66,7 @@ public record Container : StatelessWidget
                 throw new ArgumentOutOfRangeException(
                     nameof(value),
                     value,
-                    "余白の各辺には0以上の有限値を指定してください。"
+                    ExceptionMessages.Container_InvalidPadding
                 );
             }
 
@@ -153,7 +154,7 @@ public record Container : StatelessWidget
                 throw new ArgumentOutOfRangeException(
                     nameof(value),
                     value,
-                    "配置値には有限値を指定してください。"
+                    ExceptionMessages.Alignment_NotFinite
                 );
             }
 
@@ -166,9 +167,7 @@ public record Container : StatelessWidget
     {
         if (Color is not null && Decoration is not null)
         {
-            throw new InvalidOperationException(
-                "ColorとDecorationは同時に指定できません。背景色はBoxDecoration.Colorへ指定してください。"
-            );
+            throw new InvalidOperationException(ExceptionMessages.Container_ColorAndDecoration);
         }
 
         Widget current =
@@ -258,7 +257,7 @@ public record Container : StatelessWidget
             throw new ArgumentOutOfRangeException(
                 nameof(value),
                 value,
-                "寸法には0以上の有限値を指定してください。"
+                ExceptionMessages.Dimension_Invalid
             );
         }
     }
@@ -277,7 +276,7 @@ public record Container : StatelessWidget
             throw new ArgumentOutOfRangeException(
                 nameof(matrix),
                 matrix,
-                "変換行列の各成分には有限値を指定してください。"
+                ExceptionMessages.Transform_MatrixNotFinite
             );
         }
     }

@@ -1,4 +1,5 @@
 using FloatSoda.Core;
+using FloatSoda.Exceptions.Resources;
 using FloatSoda.Geometrics;
 using FloatSoda.Geometry;
 using FloatSoda.Gesture;
@@ -137,7 +138,7 @@ public sealed class RenderSizedOverflowBox : RenderBox, IHasSingleChildRenderObj
             throw new ArgumentOutOfRangeException(
                 parameterName,
                 value,
-                "サイズの幅と高さには0以上の有限値を指定してください。"
+                ExceptionMessages.SizedOverflowBox_InvalidSize
             );
         }
     }

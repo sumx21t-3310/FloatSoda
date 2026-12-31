@@ -1,4 +1,5 @@
-﻿using SkiaSharp;
+﻿using FloatSoda.Exceptions.Resources;
+using SkiaSharp;
 
 namespace FloatSoda.Core.Providers;
 
@@ -164,7 +165,7 @@ internal sealed class ImageCache
         ) =>
             await provider.LoadCoreAsync(cancellationToken).ConfigureAwait(false)
             ?? throw new InvalidOperationException(
-                $"{provider.GetType().Name}.LoadAsync が null を返しました。"
+                ExceptionMessages.ImageProvider_LoadReturnedNull(provider.GetType().Name)
             );
     }
 }

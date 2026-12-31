@@ -1,3 +1,4 @@
+using FloatSoda.Exceptions.Resources;
 using FloatSoda.Geometrics;
 using FloatSoda.Geometry;
 using FloatSoda.RenderObjects;
@@ -109,7 +110,11 @@ public class RenderFlexTest
 
         var exception = Assert.Throws<InvalidOperationException>(() => flex.Layout(constraints));
 
-        Assert.Contains("有限", exception.Message);
+        var expected =
+            direction == Axis.Horizontal
+                ? ExceptionMessages.Flex_UnboundedWidth
+                : ExceptionMessages.Flex_UnboundedHeight;
+        Assert.Equal(expected, exception.Message);
     }
 
     [Fact]

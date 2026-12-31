@@ -1,3 +1,4 @@
+using FloatSoda.Exceptions.Resources;
 using FloatSoda.Geometrics;
 using SkiaSharp;
 
@@ -60,9 +61,7 @@ public sealed class RenderIntrinsicWidth : RenderProxyBox
         var width = RoundUp(Child!.GetMaxIntrinsicWidth(constraints.MaxHeight), StepWidth);
         if (!double.IsFinite(width))
         {
-            throw new InvalidOperationException(
-                "IntrinsicWidthで使用する子の最大intrinsic幅は有限値である必要があります。"
-            );
+            throw new InvalidOperationException(ExceptionMessages.IntrinsicWidth_NotFinite);
         }
 
         width = constraints.ConstrainWidth(width);
@@ -79,7 +78,7 @@ public sealed class RenderIntrinsicWidth : RenderProxyBox
             throw new ArgumentOutOfRangeException(
                 parameterName,
                 value,
-                "stepには正の有限値を指定してください。"
+                ExceptionMessages.IntrinsicWidth_InvalidStep
             );
         }
     }

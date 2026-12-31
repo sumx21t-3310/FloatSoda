@@ -1,3 +1,4 @@
+using FloatSoda.Exceptions.Resources;
 using FloatSoda.Geometrics;
 using SkiaSharp;
 
@@ -56,9 +57,7 @@ public sealed class RenderAspectRatio : RenderProxyBox
 
         if (!double.IsFinite(constraints.MaxWidth) && !double.IsFinite(constraints.MaxHeight))
         {
-            throw new InvalidOperationException(
-                "RenderAspectRatioは幅と高さの両方が制約されていない場合にサイズを決定できません。"
-            );
+            throw new InvalidOperationException(ExceptionMessages.AspectRatio_Unconstrained);
         }
 
         var width = constraints.MaxWidth;
@@ -107,7 +106,7 @@ public sealed class RenderAspectRatio : RenderProxyBox
             throw new ArgumentOutOfRangeException(
                 parameterName,
                 value,
-                "AspectRatioには正の有限値を指定してください。"
+                ExceptionMessages.AspectRatio_InvalidValue
             );
         }
     }

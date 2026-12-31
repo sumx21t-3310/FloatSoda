@@ -1,5 +1,6 @@
 using System.ComponentModel;
 using FloatSoda.Elements;
+using FloatSoda.Exceptions.Resources;
 
 namespace FloatSoda.Widgets;
 
@@ -101,7 +102,7 @@ public record ListenableBuilder : StatefulWidget<ListenableBuilder>
             if (Environment.CurrentManagedThreadId != _mountThreadId)
             {
                 throw new InvalidOperationException(
-                    "ListenableBuilderのPropertyChangedは、ウィジェットをマウントしたスレッドから通知してください。"
+                    ExceptionMessages.ListenableBuilder_NotifiedFromAnotherThread
                 );
             }
 

@@ -1,3 +1,4 @@
+using FloatSoda.Exceptions.Resources;
 using FloatSoda.RenderObjects.Layout;
 
 namespace FloatSoda.Widgets.Layout;
@@ -55,15 +56,13 @@ public sealed record Positioned : ParentDataWidget<StackParentData>
         if (CountSpecified(Left, Right, Width) > 2)
         {
             throw new InvalidOperationException(
-                "PositionedではLeft、Right、Widthのうち同時に指定できるのは2つまでです。"
+                ExceptionMessages.Positioned_TooManyHorizontalValues
             );
         }
 
         if (CountSpecified(Top, Bottom, Height) > 2)
         {
-            throw new InvalidOperationException(
-                "PositionedではTop、Bottom、Heightのうち同時に指定できるのは2つまでです。"
-            );
+            throw new InvalidOperationException(ExceptionMessages.Positioned_TooManyVerticalValues);
         }
 
         ValidateOffset(Left, nameof(Left));
@@ -84,7 +83,7 @@ public sealed record Positioned : ParentDataWidget<StackParentData>
             throw new ArgumentOutOfRangeException(
                 name,
                 value,
-                "配置値には有限値を指定してください。"
+                ExceptionMessages.Positioned_OffsetNotFinite
             );
         }
     }
@@ -93,11 +92,7 @@ public sealed record Positioned : ParentDataWidget<StackParentData>
     {
         if (value.HasValue && (!double.IsFinite(value.Value) || value.Value < 0))
         {
-            throw new ArgumentOutOfRangeException(
-                name,
-                value,
-                "寸法には0以上の有限値を指定してください。"
-            );
+            throw new ArgumentOutOfRangeException(name, value, ExceptionMessages.Dimension_Invalid);
         }
     }
 }

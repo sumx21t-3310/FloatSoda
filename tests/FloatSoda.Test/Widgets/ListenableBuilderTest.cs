@@ -3,6 +3,7 @@ using System.Reflection;
 using System.Runtime.CompilerServices;
 using FloatSoda.Core;
 using FloatSoda.Elements;
+using FloatSoda.Exceptions.Resources;
 using FloatSoda.RenderObjects;
 using FloatSoda.Widgets;
 using FloatSoda.Widgets.Layout;
@@ -216,7 +217,10 @@ public class ListenableBuilderTest
         thread.Join();
 
         var invalidOperationException = Assert.IsType<InvalidOperationException>(exception);
-        Assert.Contains("マウントしたスレッド", invalidOperationException.Message);
+        Assert.Equal(
+            ExceptionMessages.ListenableBuilder_NotifiedFromAnotherThread,
+            invalidOperationException.Message
+        );
     }
 
     [Fact]

@@ -1,4 +1,5 @@
 using FloatSoda.Elements;
+using FloatSoda.Exceptions.Resources;
 
 namespace FloatSoda.Widgets.Layout;
 
@@ -16,7 +17,7 @@ public sealed record Spacer : StatelessWidget
                 throw new ArgumentOutOfRangeException(
                     nameof(Flex),
                     value,
-                    "Flex には 1 以上の整数を指定してください。"
+                    ExceptionMessages.Flex_NonPositiveFlex
                 );
             }
 

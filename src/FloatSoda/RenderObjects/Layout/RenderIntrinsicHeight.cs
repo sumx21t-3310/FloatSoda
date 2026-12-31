@@ -1,3 +1,4 @@
+using FloatSoda.Exceptions.Resources;
 using FloatSoda.Geometrics;
 using SkiaSharp;
 
@@ -67,9 +68,7 @@ public sealed class RenderIntrinsicHeight : RenderProxyBox
         );
         if (!double.IsFinite(height))
         {
-            throw new InvalidOperationException(
-                "IntrinsicHeightで使用する子の最大intrinsic高さは有限値である必要があります。"
-            );
+            throw new InvalidOperationException(ExceptionMessages.IntrinsicHeight_NotFinite);
         }
 
         height = constraints.ConstrainHeight(height);
