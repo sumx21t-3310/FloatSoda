@@ -45,7 +45,7 @@ overlay.Input.Method = VROverlayInputMethod.Mouse;
 overlay.State[VROverlayFlags.MakeOverlaysInteractiveIfVisible] = true;
 
 overlay.EventDispatcher.Register(
-    EVREventType.VREvent_FocusEnter,
+    EVREventType.VREvent_MouseEnter,
     (in _) =>
     {
         overlay.State[VROverlayFlags.MakeOverlaysInteractiveIfVisible] = true;
@@ -54,7 +54,7 @@ overlay.EventDispatcher.Register(
 );
 
 overlay.EventDispatcher.Register(
-    EVREventType.VREvent_FocusLeave,
+    EVREventType.VREvent_MouseLeave,
     (in _) =>
     {
         overlay.State[VROverlayFlags.MakeOverlaysInteractiveIfVisible] = false;
