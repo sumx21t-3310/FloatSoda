@@ -76,7 +76,7 @@ Flutter のウィジェットが取る引数のうち、FloatSoda にないも�
 | `Text` | `softWrap`、`overflow`、`maxLines`、`textAlign` | [Text](../../samples/Widgets/FloatSoda.Samples.Text/README.md) |
 | `Flex`、`Row`、`Column` | `spacing`、`clipBehavior`、`textBaseline`。間隔は `SizedBox` を挟んで作る | [Flex](../../samples/Widgets/FloatSoda.Samples.Flex/README.md) |
 | `Container` | `margin`、`constraints`、`foregroundDecoration`、`clipBehavior`。外側の余白は `Padding` で包んで作る | [Container](../../samples/Widgets/FloatSoda.Samples.Container/README.md) |
-| `Stack` | `clipBehavior`、`Positioned.fill`、`Positioned.fromRect` | [Stack](../../samples/Widgets/FloatSoda.Samples.Stack/README.md) |
+| `Stack` | `Positioned.fill`、`Positioned.fromRect` | [Stack](../../samples/Widgets/FloatSoda.Samples.Stack/README.md) |
 | `Opacity` | `alwaysIncludeSemantics` | [Opacity](../../samples/Widgets/FloatSoda.Samples.Opacity/README.md) |
 | `Transform` | `Transform.rotate`、`scale`、`translate`、`flip`、`filterQuality` | [Transform](../../samples/Widgets/FloatSoda.Samples.Transform/README.md) |
 | `PointerRegion` | `onHover`、`cursor` | [PointerRegion](../../samples/Widgets/FloatSoda.Samples.PointerRegion/README.md) |
@@ -100,7 +100,6 @@ Flutter のウィジェットが取る引数のうち、FloatSoda にないも�
 
 | ウィジェット | 症状 | 直し方 | 追跡 | 詳細 |
 | :-- | :-- | :-- | :-- | :-- |
-| `Stack` | 範囲を超えた子も、切り取られずに見える | `Stack` を `ClipRect` で包む | #257 | [Stack](../../samples/Widgets/FloatSoda.Samples.Stack/README.md) |
 | `Expanded` | `Flex` に 0 以下を指定すると例外になる。主軸の長さが決まらない場所の `Expanded` も、常に例外になる | `Flex` に 1 以上を指定する | なし | [Expanded](../../samples/Widgets/FloatSoda.Samples.Expanded/README.md) |
 
 <!-- ※要確認: 各行の「直し方」が今も有効か。実際に試していない -->

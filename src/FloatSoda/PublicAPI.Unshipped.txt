@@ -48,6 +48,8 @@ FloatSoda.RenderObjects.Gesture.RenderPointerListener.OnPointerEnter.get -> Syst
 FloatSoda.RenderObjects.Gesture.RenderPointerListener.OnPointerExit.get -> System.Action<FloatSoda.Engine.Abstractions.Input.PointerEvent>?
 FloatSoda.RenderObjects.Gesture.RenderPointerListener.OnPointerMove.get -> System.Action<FloatSoda.Engine.Abstractions.Input.PointerEvent>?
 FloatSoda.RenderObjects.Gesture.RenderPointerListener.OnPointerUp.get -> System.Action<FloatSoda.Engine.Abstractions.Input.PointerEvent>?
+FloatSoda.RenderObjects.Layout.RenderStack.ClipBehavior.get -> FloatSoda.Rendering.Layers.Clip
+FloatSoda.RenderObjects.Layout.RenderStack.ClipBehavior.set -> void
 FloatSoda.RenderObjects.Painting.RenderTransform.Origin.get -> FloatSoda.Geometry.Offset
 FloatSoda.RenderObjects.PaintingContext.CompositeChild(FloatSoda.RenderObjects.RenderObject! child, FloatSoda.Geometry.Offset offset) -> void
 FloatSoda.RenderObjects.PaintingContext.PaintChild(FloatSoda.RenderObjects.RenderObject! child, FloatSoda.Geometry.Offset offset) -> void
@@ -69,6 +71,8 @@ FloatSoda.Widgets.Gesture.Listener.OnPointerMove.get -> System.Action<FloatSoda.
 FloatSoda.Widgets.Gesture.Listener.OnPointerUp.get -> System.Action<FloatSoda.Engine.Abstractions.Input.PointerEvent>?
 FloatSoda.Widgets.Gesture.PointerRegion.OnPointerEnter.get -> System.Action<FloatSoda.Engine.Abstractions.Input.PointerEvent>?
 FloatSoda.Widgets.Gesture.PointerRegion.OnPointerExit.get -> System.Action<FloatSoda.Engine.Abstractions.Input.PointerEvent>?
+FloatSoda.Widgets.Layout.Stack.ClipBehavior.get -> FloatSoda.Rendering.Layers.Clip
+FloatSoda.Widgets.Layout.Stack.ClipBehavior.init -> void
 FloatSoda.Widgets.OverlayWindow.Dpm.get -> FloatSoda.Geometry.Dpm
 FloatSoda.Widgets.Paint.Transform.Origin.get -> FloatSoda.Geometry.Offset
 override FloatSoda.Elements.MultiChildRenderObjectElement<T>.InsertRenderObjectChild(FloatSoda.RenderObjects.RenderObject? child) -> void

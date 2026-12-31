@@ -10,6 +10,7 @@
 ### Added
 
 - `BoxConstraints.Expand(width, height)` を追加。Flutter の `BoxConstraints.expand` に当たる。指定した軸を固定し、未指定の軸を親の制約いっぱいまで広げる(#268)
+- `Stack` / `RenderStack` に `ClipBehavior` を追加。範囲を超えた子の切り取り方を `Clip.None` / `Clip.HardEdge` / `Clip.Antialias` から選べる(#257)
 
 ### Changed
 
@@ -17,6 +18,7 @@
 
 ### Changed (Breaking)
 
+- `Stack` の範囲を超えた `Positioned` の子を、Flutter と同じく既定で切り取るように変更(`ClipBehavior` の既定は `Clip.HardEdge`)。従来は切り取らずに描いていた。はみ出した部分も見せるなら、`ClipBehavior = Clip.None` を指定する(#257)
 - `FloatSoda.OVR` の OpenVR バインディング(`openvr_api.cs` / `openvr_api.dll`)を v2.18.4 に更新。上流で名前や引数が変わったメンバー、削除されたメンバーは、旧来の書き方では参照できない。例: `EVREventType.VREvent_FocusEnter` / `VREvent_FocusLeave` は `VREvent_MouseEnter` / `VREvent_MouseLeave` に、`VREvent_OverlayFocusChanged` は `VREvent_OverlayMouseFocusChanged` になった。イベントの値は変わらない(#405)
 - `Child` の無い `Container` の大きさを Flutter に揃えた。親の制約が有限の軸では最大まで広がり、無限の軸では 0 になる。従来は緩い制約の下で 0 に縮んでいた。`Width` か `Height` の片方だけを指定した場合も、未指定の軸が広がる。0 のままにするなら、`Width = 0` と `Height = 0` を指定する(#268)
 

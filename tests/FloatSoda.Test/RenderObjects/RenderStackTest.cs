@@ -1,6 +1,9 @@
 using FloatSoda.Geometrics;
 using FloatSoda.Geometry;
+using FloatSoda.Rendering.Layers;
+using FloatSoda.RenderObjects;
 using FloatSoda.RenderObjects.Layout;
+using FloatSoda.RenderObjects.Painting;
 using FloatSoda.Widgets.Layout;
 using SkiaSharp;
 
@@ -142,6 +145,156 @@ public class RenderStackTest
 
         Assert.Throws<ArgumentOutOfRangeException>(() => positioned.ApplyParentData(child));
     }
+
+    [Theory]
+    [InlineData(null, Clip.HardEdge)]
+    [InlineData(Clip.HardEdge, Clip.HardEdge)]
+    [InlineData(Clip.Antialias, Clip.Antialias)]
+    public void Paint_Positioned子がはみ出す_指定した方法のクリップレイヤーを積む(
+        Clip? clipBehavior,
+        Clip expected
+    )
+    {
+        var stack = OverflowingStack();
+        if (clipBehavior is { } value)
+            stack.ClipBehavior = value;
+        stack.Layout(BoxConstraints.Tight(100, 80));
+
+        var layer = Assert.IsType<ClipRectLayer>(Assert.Single(PaintLayers(stack, new(10, 20))));
+
+        Assert.Equal(expected, layer.ClipBehavior);
+        Assert.Equal(SKRect.Create(10, 20, 100, 80), layer.ClipRect);
+    }
+
+    [Fact]
+    public void Paint_ClipNoneで子がはみ出す_クリップレイヤーを積まない()
+    {
+        var stack = OverflowingStack();
+        stack.ClipBehavior = Clip.None;
+        stack.Layout(BoxConstraints.Tight(100, 80));
+
+        Assert.IsType<PictureLayer>(Assert.Single(PaintLayers(stack)));
+        Assert.Null(stack.Layer);
+    }
+
+    [Theory]
+    [InlineData(-1, 0, true)]
+    [InlineData(0, -1, true)]
+    [InlineData(81, 0, true)]
+    [InlineData(0, 61, true)]
+    [InlineData(0, 0, false)]
+    [InlineData(80, 60, false)]
+    public void Paint_Positioned子が各辺をまたぐか接する_またぐときだけクリップレイヤーを積む(
+        double left,
+        double top,
+        bool clipped
+    )
+    {
+        var stack = StackWithPositioned(left, top);
+        stack.Layout(BoxConstraints.Tight(100, 80));
+
+        Assert.Equal(clipped, Assert.Single(PaintLayers(stack)) is ClipRectLayer);
+    }
+
+    [Fact]
+    public void Paint_子サイズの丸めで端をわずかに超える_クリップレイヤーを積まない()
+    {
+        var child = PaintedBox(10, 10);
+        var stack = new RenderStack { Children = { child } };
+        var parentData = Assert.IsType<StackParentData>(child.ParentData);
+        parentData.Left = 20.2;
+        parentData.Right = 0;
+        parentData.Top = 0;
+        stack.Layout(BoxConstraints.Tight(200, 80));
+        // 前提の確認: 幅がfloatへ丸められ、右端がStackの幅をわずかに超える。
+        Assert.True(20.2 + child.Size.Width > stack.Size.Width);
+
+        Assert.IsType<PictureLayer>(Assert.Single(PaintLayers(stack)));
+    }
+
+    [Fact]
+    public void Paint_子がない_クリップレイヤーを積まない()
+    {
+        var stack = new RenderStack();
+        stack.Layout(BoxConstraints.Tight(100, 80));
+
+        Assert.Empty(PaintLayers(stack));
+    }
+
+    [Fact]
+    public void Paint_はみ出しの有無が変わる_クリップレイヤーを付け外しする()
+    {
+        var stack = OverflowingStack();
+        stack.Layout(BoxConstraints.Tight(100, 80));
+        Assert.IsType<ClipRectLayer>(Assert.Single(PaintLayers(stack)));
+
+        stack.Layout(BoxConstraints.Tight(300, 300));
+        Assert.IsType<PictureLayer>(Assert.Single(PaintLayers(stack)));
+        Assert.Null(stack.Layer);
+
+        stack.Layout(BoxConstraints.Tight(100, 80));
+        Assert.IsType<ClipRectLayer>(Assert.Single(PaintLayers(stack)));
+    }
+
+    [Fact]
+    public void Paint_はみ出したまま再描画_クリップレイヤーを再利用して内容を重複させない()
+    {
+        var stack = OverflowingStack();
+        stack.Layout(BoxConstraints.Tight(100, 80));
+        var first = Assert.IsType<ClipRectLayer>(Assert.Single(PaintLayers(stack)));
+
+        var second = Assert.IsType<ClipRectLayer>(Assert.Single(PaintLayers(stack)));
+
+        Assert.Same(first, second);
+        Assert.Single(second.Children);
+    }
+
+    [Fact]
+    public void ClipBehavior_値を変更_LayoutDirtyにせずPaintDirtyにする()
+    {
+        var stack = OverflowingStack();
+        stack.Layout(BoxConstraints.Tight(100, 80));
+        stack.NeedsPaint = false;
+
+        stack.ClipBehavior = Clip.HardEdge;
+        Assert.False(stack.NeedsPaint);
+
+        stack.ClipBehavior = Clip.None;
+        Assert.True(stack.NeedsPaint);
+        Assert.False(stack.NeedsLayout);
+    }
+
+    [Fact]
+    public void ClipBehavior_未定義の値_ArgumentOutOfRangeExceptionを投げる()
+    {
+        Assert.Throws<ArgumentOutOfRangeException>(() =>
+            new RenderStack { ClipBehavior = (Clip)99 }
+        );
+    }
+
+    private static RenderStack OverflowingStack() => StackWithPositioned(90, 70);
+
+    private static RenderStack StackWithPositioned(double left, double top)
+    {
+        var child = PaintedBox(20, 20);
+        var stack = new RenderStack { Children = { child } };
+        var parentData = Assert.IsType<StackParentData>(child.ParentData);
+        parentData.Left = left;
+        parentData.Top = top;
+        return stack;
+    }
+
+    private static List<ILayer> PaintLayers(RenderStack stack, Offset offset = default)
+    {
+        var root = new TransformLayer();
+        var context = new PaintingContext(root, SKRect.Create(400, 400));
+        stack.Paint(context, offset);
+        context.StopRecordingIfNeeded();
+        return root.Children;
+    }
+
+    private static RenderColoredBox PaintedBox(double width, double height) =>
+        new() { Color = new Color(255, 0, 0), Child = Box(width, height) };
 
     private static RenderConstrainedBox Box(double width, double height) =>
         new() { AdditionalConstraints = BoxConstraints.Tight(width, height) };
