@@ -350,19 +350,29 @@ export function sidebarItems(items) {
 }
 
 /**
+ * _llms-txt/ の 1 ファイルの上限(文字数)。取得上限が 10 万文字前後の読ませ先でも、1 回で読めるようにする。
+ * llmsCustomSets() がこの大きさに収まるように分け、scripts/verify-dist.mjs が出力を検査する(#364)
+ */
+export const LLMS_SET_LIMIT = 70000;
+
+/**
  * starlight-llms-txt の customSets。サイドバーのグループ(系統)ごとに _llms-txt/<key>.txt を出す。
- * llms-full.txt(約 13 万文字)を読み切れない取得経路でも、系統単位なら 1 回で読める(各 7 万文字以下)。
- * label がそのままファイル名になるので ASCII の key を使い、人間向けの名前は description に書く
+ * llms-full.txt を読み切れない取得経路でも、1 ファイルずつなら 1 回で読める(各 LLMS_SET_LIMIT 以下)。
+ * label がそのままファイル名になるので ASCII の key を使い、人間向けの名前は description に書く。
+ *
+ * LLMS_SET_LIMIT に収まらないグループは、次の順に細かくする。
+ * 1. タブの中のサブディレクトリ(docs/<tab>/<dir>/。API リファレンスでは名前空間)ごとに分ける: <key>-<dir>
+ * 2. それでも収まらない組は、ページの並び順のまま区切って連番を付ける: <key>-<dir>-1、<key>-<dir>-2、…
+ *
+ * 大きさは変換後のページで測るので、scripts/sync-docs.mjs のあとに呼ぶ
  */
 export function llmsCustomSets() {
   const sets = [];
   for (const group of sidebarGroups()) {
-    const size = group.rels.reduce((sum, rel) => sum + readDoc(rel).length, 0);
-    if (size <= LLMS_SET_LIMIT) {
+    if (fitsLlmsSet(group.key, group.label, group.rels)) {
       sets.push(llmsSet(group.key, group.label, group.rels));
       continue;
     }
-    // 大きすぎるグループは、タブの中のサブディレクトリ(docs/<tab>/<dir>/)ごとに分ける。入口(Home)は先頭の組に入れる
     const parts = new Map();
     for (const rel of group.rels) {
       const segments = rel.split("/");
@@ -370,16 +380,45 @@ export function llmsCustomSets() {
       if (!parts.has(part)) parts.set(part, []);
       parts.get(part).push(rel);
     }
-    const home = parts.get("") ?? [];
-    parts.delete("");
+    // タブの直下のページ(入口の Home など)は、先頭のサブディレクトリの組に入れる
+    const direct = parts.get("") ?? [];
+    if (parts.size > 1) parts.delete("");
     let first = true;
     for (const [part, rels] of parts) {
-      const label = DIR_LABELS.get(`${group.key}/${part}`) ?? part;
-      sets.push(llmsSet(`${group.key}-${part}`, `${group.label}(${label})`, first ? [...home, ...rels] : rels));
+      const key = part ? `${group.key}-${part}` : group.key;
+      const label = part ? `${group.label}(${DIR_LABELS.get(`${group.key}/${part}`) ?? part})` : group.label;
+      sets.push(...splitLlmsSet(key, label, first && part ? [...direct, ...rels] : rels));
       first = false;
     }
   }
   return sets;
+}
+
+/** ページの並びを、LLMS_SET_LIMIT に収まるところで区切って customSets にする。1 件に収まるなら連番を付けない */
+function splitLlmsSet(key, label, rels) {
+  const chunks = [[]];
+  for (const rel of rels) {
+    const chunk = chunks.at(-1);
+    if (chunk.length > 0 && !fitsLlmsSet(key, label, [...chunk, rel])) chunks.push([rel]);
+    else chunk.push(rel);
+  }
+  if (chunks.length === 1) return [llmsSet(key, label, rels)];
+  return chunks.map((chunk, i) => llmsSet(`${key}-${i + 1}`, `${label} ${i + 1}/${chunks.length} `, chunk));
+}
+
+/**
+ * ページの組が LLMS_SET_LIMIT に収まるか。変換後のファイル(src/content/docs/)の文字数に、先頭に付く説明の分を足して見積もる。
+ * 変換後のファイルの frontmatter は、出力でタイトルと説明の行に置き換わって短くなるので、見積もりは実際より少し大きい
+ */
+function fitsLlmsSet(key, label, rels) {
+  const { description } = llmsSet(key, label, rels);
+  const size = rels.reduce((sum, rel) => sum + convertedLength(rel), description.length);
+  return size <= LLMS_SET_LIMIT;
+}
+
+/** 変換後のページの文字数。docs/ のソースはリンクの書き換えで長さが変わるので、ソースの文字数は使わない */
+function convertedLength(rel) {
+  return fs.readFileSync(path.join(websiteDir, "src", "content", "docs", `${contentPathOf(rel)}.md`), "utf8").length;
 }
 
 /** customSets の1件を作る */
@@ -390,9 +429,6 @@ function llmsSet(key, label, rels) {
     paths: rels.map(slugOf),
   };
 }
-
-/** customSets の1ファイルの目安の上限(文字数)。取得上限が 10 万文字前後の読ませ先でも、1 回で読めるようにする */
-const LLMS_SET_LIMIT = 70000;
 
 /**
  * llms.txt に載せる全ページの索引。各ページの素の Markdown(/<slug>.md)へのリンクと一行説明。

@@ -64,7 +64,7 @@ npm ci            # 依存の導入(Node 22 以上)
 npm run api       # API リファレンスを src/ から生成する(初回だけ、リポジトリ直下で dotnet tool restore)
 npm run dev       # http://localhost:4321 で確認(docs/ を編集したら dev を再起動して再変換)
 npm run build     # API リファレンスを生成してから dist/ を生成
-npm run verify    # dist/ の検査。ページ・llms-*.txt の網羅と索引、サイト内リンクとアンカーの実在、UTF-8 を確認する
+npm run verify    # dist/ の検査。ページ・llms-*.txt の網羅と索引、_llms-txt/ の文字数の上限、サイト内リンクとアンカーの実在、UTF-8 を確認する
 ```
 
 `npm run verify` は CI(`.github/workflows/docs-site.yml`)でも必須にしています。`docs/` のリンク先やアンカーを壊すと、ここで落ちます。
@@ -76,9 +76,18 @@ npm run verify    # dist/ の検査。ページ・llms-*.txt の網羅と索引�
 | ファイル | 中身 | 使いどころ |
 |---|---|---|
 | `/llms.txt` | 索引。全ページの素の Markdown へのリンクと一行説明、分割ファイルの一覧 | エージェントに最初に渡す |
-| `/llms-full.txt` | 全ページの全文(約 13 万文字)。API リファレンスは含めない(`scripts/trim-llms-full.mjs`、#364) | 一度に読み切れる読ませ先(ChatGPT など) |
-| `/_llms-txt/<系統>.txt` | サイドバーのグループ(再編前は `user` / `contributor`、再編後は `docs/` の系統ディレクトリ名)ごとの全文。各 7 万文字以下 | 取得上限が 10 万文字前後の読ませ先(Claude.ai など) |
+| `/llms-full.txt` | `docs/` の全ページの全文(約 29 万文字)。API リファレンスは含めない(`scripts/trim-llms-full.mjs`、#364) | 約 29 万文字を一度に読み切れる読ませ先 |
+| `/_llms-txt/<系統>.txt` | サイドバーのグループ(`tutorials` / `guide` / `reference` / `contributor` / `api`)ごとの全文。7 万文字を超えるグループは、下の規則で分ける。各 7 万文字以下 | 取得上限が 10 万文字前後の読ませ先(Claude.ai など) |
 | `/<slug>.md` | ページ単位の素の Markdown | 上限が小さい読ませ先、または必要なページだけ読むとき |
+
+7 万文字を超えるグループは、`scripts/docs-source.mjs` の `llmsCustomSets()` が次の順に分けます。
+
+1. グループの中のサブディレクトリごとに分ける(API リファレンスでは名前空間ごと)。例: `guide-4-build.txt`、`api-floatsoda-gesture.txt`
+2. それでも 7 万文字を超える組は、ページの並び順のまま区切り、連番を付ける。例: `api-floatsoda-widgets-1.txt`、`api-floatsoda-widgets-2.txt`
+
+どのファイルにどのページが入っているかは、`llms.txt` の Documentation Sets の説明に載ります。ページが増えると連番の区切りは動くので、特定のページを指すときは `/<slug>.md` を使ってください。
+
+`npm run verify` は、`_llms-txt/` に 7 万文字(`LLMS_SET_LIMIT`)を超えるファイルがあると失敗します。成功したときは `llms-full.txt` の文字数と、`_llms-txt/` の最大の文字数を表示するので、上の表の値はこの表示に合わせます。
 
 分割ファイルの単位と索引の並びは `scripts/docs-source.mjs` の `sidebarGroups()` から作るので、`docs/` の構造が変わればサイドバーと一緒に追従します。HTML しか取得できない読ませ先(2026-09-09 時点の Gemini の Web チャット)には、各ページの HTML をそのまま読ませます。
 

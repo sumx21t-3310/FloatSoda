@@ -6,6 +6,7 @@
  * 0. ランディング(サイト専用ページ)が生成されている
  * 1. docs/ の全ページ(サブディレクトリ込み)と API リファレンスの全ページが、HTML と素の Markdown の両方で生成されている
  * 2. llms.txt / llms-full.txt が存在し、llms-full.txt に docs/ の全ページのタイトルが含まれ、API リファレンスのページは含まれない
+ *    系統ごとの分割ファイル(_llms-txt/*.txt)は、どれも LLMS_SET_LIMIT 文字以下である(#364)
  * 3. HTML 内のサイト内リンク(href="/…")の遷移先ページとアンカー(#…)が実在する
  * 4. LLM 向けのテキスト(llms-*.txt と素の Markdown)が BOM なしの正しい UTF-8 である
  *    (astro preview は charset を付けずに配信するのでブラウザでは化けて見える。本番の GitHub Pages は
@@ -14,6 +15,7 @@
 import fs from "node:fs";
 import path from "node:path";
 import {
+  LLMS_SET_LIMIT,
   firstHeading,
   listDocs,
   llmsCustomSets,
@@ -104,7 +106,24 @@ for (const set of llmsCustomSets()) {
   }
 }
 
-// 2c. llms.txt(索引)に全ページの素の Markdown へのリンクがある
+// 2c. _llms-txt/ のどのファイルも、取得上限のある読ませ先が 1 回で読める大きさに収まっている(#364)。
+// customSets に無いファイルも見落とさないように、出力先のディレクトリを直接読む
+const llmsSetDir = path.join(distDir, "_llms-txt");
+const llmsSetSizes = fs.existsSync(llmsSetDir)
+  ? fs
+      .readdirSync(llmsSetDir)
+      .filter((name) => name.endsWith(".txt"))
+      .map((name) => ({ name, length: fs.readFileSync(path.join(llmsSetDir, name), "utf8").length }))
+  : [];
+for (const { name, length } of llmsSetSizes) {
+  if (length > LLMS_SET_LIMIT) {
+    failures.push(
+      `_llms-txt/${name} is too large: ${length} chars (limit ${LLMS_SET_LIMIT}). scripts/docs-source.mjs の llmsCustomSets() の分け方を見直してください`,
+    );
+  }
+}
+
+// 2d. llms.txt(索引)に全ページの素の Markdown へのリンクがある
 const llmsIndexPath = path.join(distDir, "llms.txt");
 if (fs.existsSync(llmsIndexPath)) {
   const llmsIndex = fs.readFileSync(llmsIndexPath, "utf8");
@@ -178,3 +197,7 @@ if (failures.length > 0) {
   process.exit(1);
 }
 console.log(`verify-dist: OK (${docs.length} pages, ${linkCount} internal links, ${textCount} UTF-8 text files checked)`);
+// website/README.md の「LLM 向け出力」の表に書いた大きさを、実測と突き合わせるための値
+const llmsFullLength = fs.readFileSync(llmsFullPath, "utf8").length;
+const llmsSetMax = Math.max(...llmsSetSizes.map(({ length }) => length));
+console.log(`verify-dist: llms-full.txt ${llmsFullLength} chars, _llms-txt/ ${llmsSetSizes.length} files (max ${llmsSetMax} chars, limit ${LLMS_SET_LIMIT})`);
