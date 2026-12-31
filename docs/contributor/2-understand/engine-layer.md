@@ -106,4 +106,6 @@ renderThread.PostTask(() =>
 
 <!-- ※要確認: 座標の向きは、ソースのコメント(実測で確認済み)だけが根拠で、こちらでは再現していない / HMD で、反転した場合のずれを確かめる -->
 
+`OverlayMouseRawPointerSource` は、`VREvent_MouseEnter` を受けても `RawPointerKind.Enter` を発火しません。このイベントには、現在の座標が入っていないためです。`PointerController` は、最初の座標付きの移動か左ボタンの押下を受けたときに、その座標で `PointerEventPhase.Add` を合成します。ホバーのヒットテストは、そこから始まります。
+
 ポインターの入力が、ヒットテストとジェスチャを経てウィジェットに届くまでは [入力が届くまでを追う](framework-input.md) にあります。1フレーム全体の流れは [1フレームが SteamVR に届くまで](frame-to-steamvr.md) にまとめています。
