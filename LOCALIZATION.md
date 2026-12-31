@@ -84,7 +84,7 @@ resx と異なり、XML ドキュメントコメントはビルド時に `FloatS
 
 ## 5. 新しいアセンブリでローカライズが必要になったら
 
-現在ローカライズ済みリソースを持つのは `FloatSoda.OVR` のみです。他のアセンブリ(`FloatSoda` 本体や `FloatSoda.UI.*`)でユーザーに表示する文字列が必要になった場合も、同じ手順を踏襲してください。
+現在ローカライズ済みリソースを持つのは `FloatSoda.OVR` のみです。他のアセンブリ(`FloatSoda` 本体など)でユーザーに表示する文字列が必要になった場合も、同じ手順を踏襲してください。
 
 - `Exceptions/Resources/`(またはリソースの種類に応じたフォルダ)に `{用途}Messages.resx`(日本語)+ `{用途}Messages.en.resx`(英語)を置く
 - 強い型付けアクセサクラスを手書きし、`GetString(key, CurrentUICulture) ?? key` のフォールバックを付ける

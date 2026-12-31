@@ -139,17 +139,11 @@ Flutter を参照して移植や修正を行う場合は、可能な範囲で次
 - 参照した Flutter tests
 - 関連する Flutter API documentation
 
-ローカルの参照用クローンは `~/code_reading/flutter_reference` です。対応する Widget / Element / RenderObject の特定には `flutter-widget-source` skill が利用できます。
+Flutter の実装とテストを引く方法は、[CONTRIBUTING.md](CONTRIBUTING.md#テスト観点) の「テスト観点」にあります。
 
 #### 仕様が食い違ったときの優先順位
 
-既存の実装を無条件に正しいものとして扱わないでください。**上から順に**確認します。
-
-1. **FloatSoda で明示的に定義された差異・設計判断** — 本ドキュメント、台帳、`docs/` への明記
-2. **Flutter の仕様・実装・公式テスト** — 1 に該当する記述がなければ、Flutter を基準とします。
-3. **既存の FloatSoda 実装は根拠になりません** — そう実装されていること自体は、それが正しい根拠にはなりません。
-
-**古い Issue や既存の実装だけを根拠にして、新しい挙動を決めないでください。** Issue が作成された当時の前提が、現在も成り立っているかを確認してください。
+既存の実装を無条件に正しいものとして扱わないでください。確認する順序は、[REVIEW.md](REVIEW.md#3-仕様の一次情報と優先順位) の「3. 仕様の一次情報と優先順位」が一次情報です。
 
 ### 判断原則: 対象ユーザー・ランタイムに不要な Flutter API は移植しない
 
@@ -181,13 +175,13 @@ var ui = new Column
     Children =
     [
         new Text("Hello, World!"),
-        new FloatSoda.UI.Cream.Button
+        new GestureDetector
         {
-            Child = new Text("Click me"),
-            OnPressed = HandleClick,
-            Style = new FloatSoda.UI.Cream.ButtonStyle
+            OnTap = HandleClick,
+            Child = new ColoredBox
             {
-                BackgroundColor = Color.FromArgb(0xFF6495ED)
+                Color = Color.FromArgb(0xFF6495ED),
+                Child = new Text("Click me")
             }
         }
     ]
@@ -293,7 +287,7 @@ var tile = new Row
 
 ### 2.4 スタイルの分離
 
-見た目に関する属性はコンポーネント本体に持たせず、専用の `*Style` クラスへ分離します。`*Style` レコードや `Button` などのスタイル付きコンポーネントは、デザインシステム層(`FloatSoda.UI.Cream` / `FloatSoda.UI.FizzyPop`)に配置します(→ [UI 層](docs/contributor/2-understand/ui-layer.md))。
+見た目に関する属性はコンポーネント本体に持たせず、専用の `*Style` クラスへ分離します。`*Style` レコードや `Button` などのスタイル付きコンポーネントは、デザインシステム層(`FloatSoda.UI.Cream` / `FloatSoda.UI.FizzyPop`)に配置します(→ [UI 層](docs/contributor/2-understand/ui-layer.md))。デザインシステム層のプロジェクトは #386 で `src/` から外したため、次の例は分離の形を示すもので、そのままではコンパイルできません。
 
 ```csharp
 new FloatSoda.UI.Cream.Button
@@ -477,6 +471,8 @@ public record AspectRatio : Widget
 
 ## 6. バージョニングと後方互換性
 
+6.1 と 6.2 の見出しにあるバージョンの刻みは、1.0 以降のものです。0.x 系での上げ方は、[RELEASING.md](RELEASING.md#2-バージョンを決めて更新する) の手順2に従います。
+
 ### 6.1 非破壊的変更（マイナーバージョン）
 
 - 新しいプロパティの追加(デフォルト値あり)
@@ -604,7 +600,7 @@ new RotatedBox { Angle = Angle.FromDegrees(45), Child = icon }
 **定義例:**
 
 ```csharp
-namespace FloatSoda.Abstractions.Geometries.Units;
+namespace FloatSoda.Geometry.Units;
 
 public static class AngleUnits
 {
@@ -635,7 +631,7 @@ public static class AngleUnits
 | 形式 | 拡張**プロパティ**（`()` なし）。引数なし・副作用なしの純粋変換のみ |
 | 命名 | `From` プレフィックスなしの単位名（`Deg`, `Rad`, `Dpm`, `Meters`） |
 | レシーバー型 | `double` と `int` の2つ(公開APIが `double` 基準〔セクション8.5〕のため `float` レシーバーは提供しない) |
-| 名前空間 | 専用名前空間（`FloatSoda.Abstractions.Geometries.Units` 等）に隔離し、オプトインにする |
+| 名前空間 | 専用名前空間（`FloatSoda.Geometry.Units` 等）に隔離し、オプトインにする |
 | 位置づけ | `FromXxx` 静的ファクトリが正準。拡張プロパティはその糖衣であり、必ず正準ファクトリへ委譲する |
 
 **理由:**

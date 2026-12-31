@@ -23,8 +23,8 @@ FloatSoda では、「状態がこうなら、画面はこう見える」を C# 
 
 ```csharp
 using FloatSoda;
-using FloatSoda.Abstractions.Geometries;
 using FloatSoda.Geometrics;
+using FloatSoda.Geometry;
 using FloatSoda.Widgets;
 using FloatSoda.Widgets.Layout;
 using FloatSoda.Widgets.Paint;
@@ -59,6 +59,8 @@ app.CreateWindow(
 );
 await host.RunAsync();
 ```
+
+NuGet の 0.5.1 までを使うときは、`using FloatSoda.Geometry;` を `using FloatSoda.Abstractions.Geometries;` に置き換えてください。
 
 リポジトリを取得していれば、SteamVR を起動してから次のコマンドで同じサンプルを動かせます。
 
