@@ -4,6 +4,7 @@ using FloatSoda.Gesture;
 namespace FloatSoda.RenderObjects.Layout;
 
 /// <summary>すべての子をレイアウトし、指定された一つの子だけを描画およびヒットテストするStackです。</summary>
+/// <remarks>継承した<see cref="RenderStack.ClipBehavior"/>は描画に反映されません。選択された子は、はみ出した部分も描画します。</remarks>
 public class RenderIndexedStack : RenderStack
 {
     /// <summary>表示する子の0始まりの位置を取得または設定します。<see langword="null"/>の場合はどの子も表示しません。</summary>

@@ -178,20 +178,28 @@ FloatSoda の挙動 / 理由 / 差異を固定するテスト / 利用者向け 
   (レンズ越しの可読性)。
 - **Label**: deliberate
 
-## 10. `Stack` は範囲を超えた子をクリップしない(`clipBehavior` が無い)
+## 10. `Stack` は範囲を超えた子をクリップしない(`clipBehavior` が無い) — **解消済み(#257)**
 
-- **FloatSoda**: `src/FloatSoda/RenderObjects/Layout/RenderStack.cs` の `Paint` が子を無条件に
-  `PaintChild` する。`src/FloatSoda/Widgets/Layout/Stack.cs` に `Clip` 系のプロパティは無い。
-  Flutter で `clipBehavior: Clip.none` を書いた状態に固定されている。
+- **Status**: 解消済み。#257 で Flutter に揃えた。番号を他のエントリから参照しているため、
+  エントリは削除せずに残す。
+- **FloatSoda**: `src/FloatSoda/RenderObjects/Layout/RenderStack.cs` の `Paint` が、
+  `ClipBehavior` が `Clip.None` 以外で、かつ `Positioned` の子がはみ出しているときだけ
+  `PushClipRect` する。既定は `Clip.HardEdge`。はみ出しの判定は `PerformLayout` で行う。
+  修正前は `ClipBehavior` が無く、子を無条件に描いていた。`SKSize` が `float` のため、1e-3 論理
+  ピクセル以下の超過は丸め誤差とみなす(Flutter は `double` で厳密に比較する)。
 - **Flutter**: `Stack.clipBehavior`(既定 `Clip.hardEdge`、`widgets/basic.dart:4753`)。
   `RenderStack.paint`(`rendering/stack.dart:717-719`)は
   `clipBehavior != Clip.none && _hasVisualOverflow` のときだけ `pushClipRect` する。
-- **Test**: — (not set)
-- **Docs**: `samples/Widgets/FloatSoda.Samples.Stack/README.md` の `## Flutterとの違い`(回避策として
-  `ClipRect` で包む案内)。差異が解消したら行を削除する。
+- **Test**: `tests/FloatSoda.Test/RenderObjects/RenderStackTest.cs` の
+  `Paint_Positioned子がはみ出す_指定した方法のクリップレイヤーを積む`、
+  `Paint_ClipNoneで子がはみ出す_クリップレイヤーを積まない`、
+  `Paint_Positioned子が各辺をまたぐか接する_またぐときだけクリップレイヤーを積む`。
+  `tests/FloatSoda.Test/Widgets/StackTest.cs` の
+  `ClipBehavior_既定_子が範囲を超えた部分を切り取る`。
+- **Docs**: `samples/Widgets/FloatSoda.Samples.Stack/README.md` の `## Flutterとの違い` と、
+  `docs/reference/flutter-mapping.md` の「挙動が違うもの」から行を削除した。
 - **Observation**: `HEADLESS`(はみ出し子の描画有無はビットマップで判定できる)
-- **Label**: not ported — 2026-09-14 にオーナーが確定。修正は #257(`ClipBehavior` を追加し、
-  既定を `Clip.HardEdge` に揃える。breaking)。
+- **Label**: not ported — 2026-09-14 にオーナーが確定。`IndexedStack` は #257 の範囲外(エントリ 23 を参照)。
 
 ## 11. `Container` がボーダーぶんの余白を `Padding` に加算しない — **解消済み(#267)**
 
@@ -380,6 +388,20 @@ FloatSoda の挙動 / 理由 / 差異を固定するテスト / 利用者向け 
 - **Docs**: `docs/guide/4-build/input/test-without-hmd.md` の「方法3: コードから操作と時間を進めて確かめる」
 - **Observation**: `HEADLESS`
 - **Label**: unlabelled — 2本のコントローラーのレーザーを同時に扱う入力の対応と合わせて決める。
+
+## 23. `IndexedStack` は範囲を超えた子をクリップしない(`clipBehavior` が無い)
+
+- **FloatSoda**: `src/FloatSoda/RenderObjects/Layout/RenderIndexedStack.cs` の `Paint` が、選択された
+  子を無条件に `PaintChild` する。`RenderStack` から継承した `ClipBehavior` は描画に反映されない。
+  `src/FloatSoda/Widgets/Layout/IndexedStack.cs` に `ClipBehavior` は無い。
+- **Flutter**: `RenderIndexedStack` は `paintStack` だけを上書きするため、`RenderStack.paint`
+  (`rendering/stack.dart:717-719`)のクリップがそのまま効く。`IndexedStack.clipBehavior` の既定は
+  `Clip.hardEdge`。
+- **Test**: `tests/FloatSoda.Test/Widgets/IndexedStackTest.cs` の
+  `Paint_選択した子が範囲を超える_切り取らずに描画する`
+- **Docs**: `samples/Widgets/FloatSoda.Samples.Visibility/README.md` の `## Flutterとの違い`
+- **Observation**: `HEADLESS`
+- **Label**: unlabelled
 
 ---
 

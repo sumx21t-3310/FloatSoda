@@ -73,18 +73,39 @@ new Positioned
 }
 ```
 
+### はみ出した子を見せる
+
+`Stack` の範囲を超えた `Positioned` の子は、既定では `Stack` の端で切り取られます。はみ出した部分も見せたいときは、`ClipBehavior` に `Clip.None` を指定します。
+
+```csharp
+new StackWidget
+{
+    ClipBehavior = Clip.None,
+    Children =
+    {
+        new Positioned
+        {
+            Left = 118,
+            Top = 47,
+            Width = 56,
+            Height = 56,
+            Child = Fill(new Color(255, 111, 97))
+        }
+    }
+}
+```
+
+`Clip` は名前空間 `FloatSoda.Rendering.Layers` にあります。切り取りの判定に使うのは、直接の子の位置と大きさだけです。孫だけがはみ出しているときは切り取られないため、その場合は `ClipRect` で包みます。
+
 ## Flutterとの違い
 
 | 項目 | FloatSoda | Flutter |
 |---|---|---|
-| はみ出しの扱い | クリップしない。`Stack` の範囲を超えた子もそのまま描かれる | 既定(`clipBehavior: Clip.hardEdge`)でクリップする。`clipBehavior` プロパティ自体が FloatSoda には無い |
 | `Alignment` の指定 | プリセット9種のほか `new Alignment(x, y)` で任意の位置を指定できる。既定は `TopLeft` で、`textDirection` による方向依存の解決は無い | `AlignmentDirectional.topStart` が既定で、`textDirection` の影響を受ける |
 | `Positioned` の補助コンストラクタ | 無し | `Positioned.fill` / `Positioned.fromRect` / `Positioned.directional` がある |
 | 同一軸に3つ指定した場合 | レイアウト時に `InvalidOperationException` | コンストラクタの `assert` で即座に失敗する(debug ビルド) |
 
-はみ出しの扱いは**見た目に出る差異**です。Flutter で `Stack` の外へ出た子は既定で切り取られますが、FloatSoda ではそのまま見えます。Flutter の `clipBehavior: Clip.none` を指定した状態に相当します。切り取りたい場合は `Stack` を `ClipRect` で包んでください。
-
-`Fit`(`StackFit.Loose` / `Expand` / `Passthrough`)の3値と、`Positioned` を使わない子への効き方は Flutter と同等です。
+はみ出した子の扱い(`ClipBehavior`、既定は `Clip.HardEdge`)は Flutter と同等です。`Fit`(`StackFit.Loose` / `Expand` / `Passthrough`)の3値と、`Positioned` を使わない子への効き方は Flutter と同等です。
 
 ## 実行
 

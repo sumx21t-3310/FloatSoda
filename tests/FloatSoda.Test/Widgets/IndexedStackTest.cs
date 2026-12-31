@@ -102,6 +102,38 @@ public class IndexedStackTest
         Assert.False(stack.HitTest(new HitTestResult(), new Offset(20, 20)));
     }
 
+    [Fact]
+    public void Paint_選択した子が範囲を超える_切り取らずに描画する()
+    {
+        var widget = new Align
+        {
+            Alignment = Alignment.TopLeft,
+            Child = new SizedBox
+            {
+                Width = 20,
+                Height = 20,
+                Child = new IndexedStack
+                {
+                    Children =
+                    [
+                        new Positioned
+                        {
+                            Left = 10,
+                            Top = 0,
+                            Width = 20,
+                            Height = 20,
+                            Child = new ColoredBox { Color = new Color(255, 0, 0) },
+                        },
+                    ],
+                },
+            },
+        };
+
+        using var bitmap = Renderer.Render(widget, Size);
+
+        Assert.Equal(SKColors.Red, bitmap.GetPixel(25, 10));
+    }
+
     [Theory]
     [InlineData(-1)]
     [InlineData(2)]

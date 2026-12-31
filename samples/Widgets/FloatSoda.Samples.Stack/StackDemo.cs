@@ -1,6 +1,7 @@
 using FloatSoda.Elements;
 using FloatSoda.Geometrics;
 using FloatSoda.Painting;
+using FloatSoda.Rendering.Layers;
 using FloatSoda.Widgets;
 using FloatSoda.Widgets.Layout;
 using FloatSoda.Widgets.Paint;
@@ -99,12 +100,13 @@ public sealed record StackDemo : StatelessWidget
                                 }
                             ),
                             new SizedBox { Width = 24 },
-                            // Stack の範囲からはみ出た子はクリップされず、そのまま描かれる。
-                            // Flutter の既定(Clip.hardEdge)とは異なる。README の「Flutterとの違い」を参照。
+                            // Stack の範囲からはみ出た子は、既定(Clip.HardEdge)では切り取られる。
+                            // Clip.None を指定すると、はみ出た部分もそのまま描かれる。
                             Cell(
-                                "はみ出しは見える",
+                                "Clip.None ではみ出す",
                                 new StackWidget
                                 {
+                                    ClipBehavior = Clip.None,
                                     Children =
                                     {
                                         new Positioned
